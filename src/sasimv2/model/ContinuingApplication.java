@@ -1,4 +1,6 @@
 package sasimv2.model;
+import java.time.LocalDate;
+
 
 public class ContinuingApplication extends Application {
     public ContinuingApplication(Student applicant, LocalDate submittedOn, boolean documentsComplete) {
@@ -7,7 +9,7 @@ public class ContinuingApplication extends Application {
 
     @Override
     public boolean isEligible(double minQpi, int minNeed) {
-        return passesCommonChecks(minNeed) && getApplicant().meetsAcademicStanding(minQPi);
+        return passesCommonChecks(minNeed) && getApplicant().meetsAcademicStanding(minQpi);
     }
 
     @Override
