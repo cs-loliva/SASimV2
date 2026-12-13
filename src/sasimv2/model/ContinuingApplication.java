@@ -1,4 +1,6 @@
 package sasimv2.model;
+import java.time.LocalDate;
+
 
 import java.time.LocalDate;
 /*app of a continuing student. rule is:
