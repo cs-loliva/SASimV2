@@ -26,7 +26,7 @@ public class Student {
     no f/af/inc marks
     */
     public boolean meetsAcademicStanding(double minQpi){
-        return qpi >= minQPi && !hasFailingMark;
+        return qpi >= minQpi && !hasFailingMark;
     }
     /*
     new grades at end of sem

@@ -17,10 +17,31 @@ public abstract class Application {
         this.qpiAtSubmission = applicant.getQpi();
     }
 
+    public abstract String type(); //short label for logs and csv files
+
     //each applicant has own caao eligibilty rule
     public abstract boolean isEligible(double minQpi, int minNeed);
 
     protected boolean passesCommonChecks(int minNeed) {
         return documentsComplete && applicant.getNeedLevel() >= minNeed;
+    }
+
+    public void setStatus(ApplicationStatus status) { 
+        this.status = status; 
+    }
+    public Student getApplicant() { 
+        return applicant; 
+    }
+    public LocalDate getSubmittedOn() { 
+        return submittedOn; 
+    }
+    public boolean isDocumentsComplete() { 
+        return documentsComplete; 
+    }
+    public double getQpiAtSubmission() { 
+        return qpiAtSubmission; 
+    }
+    public ApplicationStatus getStatus() { 
+        return status; 
     }
 }
