@@ -25,8 +25,8 @@ public class NeedFirstPolicy implements DecisionPolicy, Comparator<Application> 
         if (needA != needB) {
             return Integer.compare(needB, needA); //higher need first
         }
-        double qpiA = a.getApplicant().getQPI();
-        double qpiB = b.getApplicant().getQPI();
+        double qpiA = a.getApplicant().getQpi();
+        double qpiB = b.getApplicant().getQpi();
         return Double.compare(qpiB, qpiA); //higher QPI first
     }
 
