@@ -1,6 +1,6 @@
 package sasimv2.model;
 
-import java.util.LocalDate;
+import java.time.LocalDate;
 
 public class IncomingApplication extends Application{
     public boolean passedExam;

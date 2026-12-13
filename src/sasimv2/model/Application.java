@@ -1,6 +1,6 @@
 package sasimv2.model;
 
-import java.util.LocalDate;
+import java.time.LocalDate;
 
 public abstract class Application {
     private Student applicant;
