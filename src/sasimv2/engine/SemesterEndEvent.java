@@ -2,6 +2,7 @@ package sasimv2.engine;
 
 import sasimv2.model.Scholar;
 import sasimv2.model.ScholarStatus;
+import sasimv2.model.Student;
 
 import java.time.LocalDate;
 
@@ -16,17 +17,38 @@ public class SemesterEndEvent extends Event {
 
     @Override
     public void process(Simulation sim) {
+        SimConfig cfg = sim.getConfig();
+        int renewed = 0, lowHours = 0, lowGrades = 0, neverPlaced = 0;
+
         for (Scholar s : sim.getScholars()) {
             //only referred scholars who are still in the program
-            if (s.getStatus() == ScholarStatus.TERMINATED || s.getReferredOn() == null) {
+            if (s.getStatus() == ScholarStatus.TERMINATED) {
                 continue;
             }
-            sim.simulateGrades(s.getStudent());
-            String outcome = outcomeOf(s);
+            if (s.getReferredOn() == null) { //awarded but not yet referred (next AY)
+                continue;
+            }
 
+            Student st = s.getStudent();
+            sim.simulateGrades(st);
+
+            String outcome;
+            if (s.getStatus() == ScholarStatus.AWAITING_PLACEMENT) {
+                outcome = "NEVER_PLACED";
+                neverPlaced++;
+            } else if (s.getHoursThisSemester() < SimConfig.REQUIRED_HOURS) {
+                outcome = "LOW_HOURS";
+                lowHours++;
+            } else if (!st.meetsAcademicStanding(SimConfig.MIN_QPI)) {
+                outcome = "LOW_GRADES";
+                lowGrades++;
+            } else {
+                outcome = "RENEWED";
+                renewed++;
+            }
             //record first, renew() and terminate() reset the hours and office
             sim.getRecorder().scholarSemester(label, s, outcome);
-            sim.getRecorder().event(getDate(), outcome, s.getStudent().getId(), label);
+            sim.getRecorder().event(getDate(), outcome, s.getId(), String.format("%.1f h", s.getHoursThisSemester()));
 
             if (outcome.equals("RENEWED")) {
                 s.renew();
@@ -35,21 +57,12 @@ public class SemesterEndEvent extends Event {
             }
         }
         //freed scholarship slots go to the waitlist (if enabled)
-        int count = sim.promoteFromWaitlist(getDate());
-        sim.say(label + " ended, promoted " + count);
-    }
+        int promoted = 0;
+        if (cfg.promoteFromWaitlist) {
+            promoted = sim.promoteFromWaitlist(getDate());  
+        }
+        
+        sim.say(String.format("%s End of %s: %d short of %h, %d low grades, %d never placed; %d promoted from waitlist", getDate(), label, renewed, lowHours, lowGrades, neverPlaced, promoted));
 
-    //checked in this order, report the first problem found
-    private String outcomeOf(Scholar s) {
-        if (s.getPlacedOn() == null) {
-            return "NEVER_PLACED";
-        }
-        if (s.getHoursThisSemester() < SimConfig.REQUIRED_HOURS) {
-            return "LOW_HOURS";
-        }
-        if (!s.getStudent().meetsAcademicStanding(SimConfig.MIN_QPI)) {
-            return "LOW_GRADES";
-        }
-        return "RENEWED";
     }
 }

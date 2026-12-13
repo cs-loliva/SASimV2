@@ -17,26 +17,44 @@ public class WeekEvent extends Event {
 
     @Override
     public void process(Simulation sim) {
-        sim.tryPlacements(getDate());
+        int placed = sim.tryPlacements(getDate());
+        if (placed > 0) {
+            sim.say(String.format("%s  %d scholars placed in offices", getDate(), placed));
+        }
+
+        SimConfig cfg = sim.getConfig();
+        int activeCount = 0;
 
         for (Scholar s : sim.getScholars()) {
             if (!s.isActive()) {
                 continue; //no office, or terminated
             }
+
+            activeCount++;
             //0 = monday ... 5 = saturday
             for (int i = 0; i < 6; i++) {
-                LocalDate day = getDate().plusDays(i);
                 if (i == 5 && !s.worksSaturday()) {
                     continue;
                 }
+
+                LocalDate day = getDate().plusDays(i);
                 if (day.isBefore(semesterStart) || day.isAfter(semesterEnd)) {
                     continue;
                 }
-                if (day.isBefore(s.getPlacedOn()) || SimConfig.isHoliday(day)) {
+                if (day.isBefore(s.getPlacedOn())) {
+                    continue;
+                }
+                if (SimConfig.isHoliday(day)) {
                     continue;
                 }
                 s.addHours(sim.attendanceHours());
             }
+        }
+
+        boolean inSemester = !getDate().isBefore(semesterStart) && !getDate().isAfter(semesterEnd);
+
+        if (inSemester) {
+            sim.getRecorder().slotSample(activeCount, cfg.scholarSlots);
         }
     }
 }
