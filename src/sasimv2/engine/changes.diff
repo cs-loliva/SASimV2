@@ -71,4 +71,4 @@
 +        sim.say(String.format("%s  Committee session: %d eligible, %d open slots -> %d approved, %d waitlisted, %d not a priority",
 +                getDate(), eligible.size(), open, approved, waitlisted, notPriority));
      }
- }
+}
