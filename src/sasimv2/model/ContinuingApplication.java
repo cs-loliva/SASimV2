@@ -13,7 +13,7 @@ public class ContinuingApplication extends Application {
 
     @Override
     public boolean isEligible(double minQpi, int minNeed) {
-        return passesCommonChecks(minNeed) && getApplicant().meetsAcademicStanding(minQPi);
+        return passesCommonChecks(minNeed) && getApplicant().meetsAcademicStanding(minQpi);
     }
 
     @Override
