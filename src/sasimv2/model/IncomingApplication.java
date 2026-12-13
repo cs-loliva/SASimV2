@@ -1,0 +1,25 @@
+package sasimv2.model;
+
+import java.util.LocalDate;
+
+public class IncomingApplication extends Application{
+    public boolean passedExam;
+
+    public IncomingApplication(Student applicant, LocalDate submittedOn, boolean documentsComplete, boolean passedExam) {
+        super(applicant, submittedOn, documentsComplete);
+        this.passedExam = passedExam;
+    }
+
+    @Override
+    public boolean isEligible(double minQpi, int minNeed) {
+        return passesCommonChecks(minNeed) && passedExam;
+    }
+
+    @Override
+    public String type() {
+        return "INCOMING";
+    }
+    public boolean hasPassedExam() {
+        return passedExam;
+    }
+}
