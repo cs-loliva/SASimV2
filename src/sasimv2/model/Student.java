@@ -1,5 +1,9 @@
 package sasimv2.model;
 
+/*
+synthetic student (RA10173)
+private fields only changes throuhg methods (encapsulation)
+*/
 public class Student {
     private String id;
     private boolean incoming; //true if freshman
@@ -16,11 +20,17 @@ public class Student {
         this.qpi = qpi;
         this.hasFailingMark = hasFailingMark;
     }
-
+    /*
+    caao rule for continuing students:
+    qpi at least 2.5
+    no f/af/inc marks
+    */
     public boolean meetsAcademicStanding(double minQpi){
         return qpi >= minQPi && !hasFailingMark;
     }
-
+    /*
+    new grades at end of sem
+    */
     public void updateGrades(double newQpi, boolean failingMark) {
         this.qpi = newQpi;
         this.hasFailingMark = failingMark;

@@ -1,7 +1,11 @@
 package sasimv2.model;
 
 import java.time.LocalDate;
-
+/*
+app of incoming freshman rules: 
+- pas ito scholarship exam
+- docs complete
+*/
 public class IncomingApplication extends Application{
     public boolean passedExam;
 

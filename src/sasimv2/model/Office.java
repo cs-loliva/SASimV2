@@ -1,5 +1,10 @@
 package sasimv2.model;
 
+/*
+host office or dept, will have opening hours & fixed number of slots for scholars. 
+
+hours are in timetable cells
+*/
 public class Office {
     private String name;
     private int openCell;
@@ -17,7 +22,9 @@ public class Office {
     public boolean hasRoom() {
         return filled < capacity;
     }
-
+/*
+office shed check on every mweekday (m-f), student must have freeblock of dutycell inside office hours.
+*/
     public boolean fitsWeekdays(Timetable t, int dutyCells) {
         for (int day = 0; day < 5; day++) {
             if (firstFreeBlock(t, day, dutyCells) < 0) {
@@ -26,10 +33,15 @@ public class Office {
         }
         return true;
     }
+    /*
+    true if student has available block on saturdays
+    */
     public boolean fitsSaturday(Timetable t, int dutyCells) {
         return firstFreeBlock(t, 5, dutyCells) >= 0;
     }
-
+    /*
+    earliest free block of dutycells inside office hours, -1 if none
+    */
     public int firstFreeBlock(Timetable t, int day, int dutyCells) {
         for (int start = openCell; start + dutyCells <= closeCell; start++) {
             if (t.isFree(day, start, dutyCells)) {

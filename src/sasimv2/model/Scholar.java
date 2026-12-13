@@ -2,6 +2,11 @@ package sasimv2.model;
 
 import java.time.LocalDate;
 
+/*
+student awarded the SA scholarship
+linked to student instead of extend because if scholarship is terminated student is still student
+java objects cannot change class at runtime (composition over inheritance)
+*/
 public class Scholar {
     private Student student;
     private LocalDate awardedOn;
@@ -40,12 +45,16 @@ public class Scholar {
             hoursThisSemester += hours;
         }
     }
-
+    /*
+    renewal passed, new sem start with 0h
+    */
     public void renew() {
         semestersCompleted++;
         hoursThisSemester = 0;
     }
-
+    /*
+    renewal failed, -> leave office -> slot is freed
+    */
     public void terminate() {
         if(office != null) {
             office.releaseSlot();
