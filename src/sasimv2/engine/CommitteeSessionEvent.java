@@ -35,7 +35,7 @@ public class CommitteeSessionEvent extends Event {
 
         //3. fill open slots first, then the waitlist, the rest are not a priority
         for (Application a : ranked) {
-            if (approved) {
+            if (approved < open) {
                 a.setStatus(ApplicationStatus.APPROVED);
                 sim.addScholar(new Scholar(a.getApplicant(), getDate()));
 

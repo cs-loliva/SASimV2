@@ -87,5 +87,13 @@ public class Scholar {
     public LocalDate getPlacedOn() {
         return placedOn;
     }
-
+    public double getHoursThisSemester() {
+        return hoursThisSemester;
+    }
+    public int getSemestersCompleted() {
+        return semestersCompleted;
+    }
+    public int getPlacementAttempts() {
+        return placementAttempts;
+    }
 }

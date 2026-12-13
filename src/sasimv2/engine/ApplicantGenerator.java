@@ -53,7 +53,7 @@ public class ApplicantGenerator {
         String id = String.format("S%05d", count);
         int need = needLevel();
         Timetable timetable = makeTimetable();
-        Student s = new Student (id, incoming, need, qpi, failing, timetable);
+        Student s = new Student(id, incoming, need, timetable, qpi, failing);
 
         boolean docs = random.nextDouble() >= cfg.pDocumentsMissing; 
         if (incoming) {

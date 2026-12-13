@@ -86,7 +86,7 @@ public class DataRecorder {
                 + type + "," + st.getNeedLevel() + "," + officeName + ","
                 + dateText(s.getReferredOn()) + "," + dateText(s.getPlacedOn()) + "," + delay + ","
                 + String.format("%.1f", s.getHoursThisSemester()) + ","
-                + String.format("%.2f", s.getQpi()) + "," + outcome;
+                + String.format("%.2f", st.getQpi()) + "," + outcome;
         semesters.add(row);
 
         scholarSemesters++;
@@ -117,7 +117,7 @@ public class DataRecorder {
                 exam = String.valueOf(incoming.hasPassedExam());
             }
 
-            boolean eligible = isEligible(a.getStatus());
+            boolean eligible = isEligibleStatus(a.getStatus());
 
             String row = seed + "," + scenario + "," + st.getId() + "," + a.type() + ","
                     + st.getNeedLevel() + "," + String.format("%.2f", a.getQpiAtSubmission()) + ","

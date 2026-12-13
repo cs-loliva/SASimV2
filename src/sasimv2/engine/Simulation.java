@@ -120,7 +120,7 @@ public class Simulation {
             double rate = cfg.applicantsPerCycle / (double) windowDays;
             schedule(new ApplicationEvent(open, 0.0, deadline, rate));
             schedule(new CommitteeSessionEvent(committee));
-            schedule(new ResultsReleaseEvent(results));
+            schedule(new ResultReleaseEvent(results));
 
             //1 weekevent every modnay, start from monday of results week
             LocalDate monday = results;
@@ -164,7 +164,7 @@ public class Simulation {
     public void addScholar(Scholar s) {
         scholars.add(s);
     }
-    public void addToWitlist(Application a) {
+    public void addToWaitlist(Application a) {
         waitlist.add(a);
     }
     public void clearWaitlist() {
@@ -174,7 +174,7 @@ public class Simulation {
     //here be slots not taken by a current scholar
     public int openSlots() {
         int taken = 0;
-        for (Scholars s : scholars) {
+        for (Scholar s : scholars) {
             if (s.getStatus() == ScholarStatus.TERMINATED) {
                 taken++;
             }
@@ -187,7 +187,7 @@ public class Simulation {
     }
 
     //fill open slots from front of waitlist
-    public int promoteFromWaitlist() {
+    public int promoteFromWaitlist(LocalDate date) {
         int count = 0;
         while (openSlots() > 0 && !waitlist.isEmpty()) {
             Application a = waitlist.remove(0);
@@ -210,7 +210,7 @@ public class Simulation {
     //office head checks schedule, returns how many were placed
     public int tryPlacements(LocalDate date) {
         int placed = 0;
-        for (Scholars s : scholars) {
+        for (Scholar s : scholars) {
             boolean waiting  = s.getStatus() == ScholarStatus.AWAITING_PLACEMENT && s.getReferredOn() != null;
             if(!waiting) {
                 continue;
@@ -226,7 +226,7 @@ public class Simulation {
             }
             Collections.shuffle(withRoom, matchingRandom);
 
-            Office office = mathcingStrategy.choose(s, withRoom, cfg);
+            Office office = matchingStrategy.choose(s, withRoom, cfg);
             if (office == null) {
                 recorder.noOffice();
                 
@@ -269,7 +269,7 @@ public class Simulation {
 
     //new semester grades here, small random change from current qpi
     public void simulateGrades(Student st) {
-        dobule q = st.getQpi() + cfg.gradeDrift * gradesRandom.nextGaussian();
+        double q = st.getQpi() + cfg.gradeDrift * gradesRandom.nextGaussian();
         if (q < 1.0) {
             q = 1.0;
         }

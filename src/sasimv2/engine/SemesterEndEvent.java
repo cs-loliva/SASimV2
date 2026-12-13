@@ -48,7 +48,7 @@ public class SemesterEndEvent extends Event {
             }
             //record first, renew() and terminate() reset the hours and office
             sim.getRecorder().scholarSemester(label, s, outcome);
-            sim.getRecorder().event(getDate(), outcome, s.getId(), String.format("%.1f h", s.getHoursThisSemester()));
+            sim.getRecorder().event(getDate(), outcome, st.getId(), String.format("%.1f h", s.getHoursThisSemester()));
 
             if (outcome.equals("RENEWED")) {
                 s.renew();
@@ -61,7 +61,7 @@ public class SemesterEndEvent extends Event {
         if (cfg.promoteFromWaitlist) {
             promoted = sim.promoteFromWaitlist(getDate());  
         }
-        
+
         sim.say(String.format("%s End of %s: %d short of %h, %d low grades, %d never placed; %d promoted from waitlist", getDate(), label, renewed, lowHours, lowGrades, neverPlaced, promoted));
 
     }
