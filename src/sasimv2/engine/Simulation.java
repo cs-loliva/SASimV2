@@ -164,7 +164,7 @@ public class Simulation {
     public void addScholar(Scholar s) {
         scholars.add(s);
     }
-    public void addTOWaitlist(Application a) {
+    public void addToWitlist(Application a) {
         waitlist.add(a);
     }
     public void clearWaitlist() {
