@@ -23,7 +23,7 @@ public class IncomingApplication extends Application{
     public String type() {
         return "INCOMING";
     }
-    public boolean hasPassedExam() {
+    private boolean hasPassedExam() {
         return passedExam;
     }
 }

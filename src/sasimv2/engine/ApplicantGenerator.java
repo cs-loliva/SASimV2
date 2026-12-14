@@ -47,7 +47,7 @@ public class ApplicantGenerator {
         //only continuing students can have failing marks
         boolean failing = false;
         if (!incoming) {
-            failing = random.nextDouble() < 0.10;
+            failing = random.nextDouble() < cfg.pFailingMark;
         }
 
         String id = String.format("S%05d", count);
