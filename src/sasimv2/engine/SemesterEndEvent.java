@@ -62,7 +62,7 @@ public class SemesterEndEvent extends Event {
             promoted = sim.promoteFromWaitlist(getDate());  
         }
 
-        sim.say(String.format("%s End of %s: %d renewed, %d short of %d h, %d low grades, %d never placed; %d promoted from waitlist", getDate(), label, renewed, lowHours, SimConfig.REQUIRED_HOURS, lowGrades, neverPlaced, promoted));
+        sim.say(String.format("%s End of %s: %d short of %h, %d low grades, %d never placed; %d promoted from waitlist", getDate(), label, renewed, lowHours, lowGrades, neverPlaced, promoted));
 
     }
 }
