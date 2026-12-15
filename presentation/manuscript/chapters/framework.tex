@@ -1,0 +1,168 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Conceptual Framework and Parameter Justification}
+\label{ch:framework}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Three ADNU Contexts of the Phenomenon}
+
+The SA program is one process seen from three relationships at ADNU. Each relationship has its own actors, rules and rhythm. Each one maps to its own group of classes and produces its own outcome measures (Figure~\ref{fig:contexts}, Table~\ref{tab:contexts}).
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{Student and CAAO (admission).} A student applies, CAAO screens the application against the rule for the applicant's type, and the committee awards the available slots once a year. This context decides \emph{who} becomes a scholar.
+  \item \textbf{Scholar and host office (service).} A scholar with a referral letter needs an office whose hours leave a free 3-hour block around his or her classes on every weekday. Once placed, the scholar renders duty that the office head attests. This context decides \emph{when} service starts and \emph{how many} hours are rendered.
+  \item \textbf{Scholar and academic life (standing).} The scholar is still a student. Classes take up the timetable, holidays remove duty days, and grades change every semester. Renewal joins this context with the other two: hours from the office and standing from academics. This context decides \emph{whether} the scholarship continues.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  ctx/.style={draw, rounded corners, thick, align=center, text width=4.3cm, minimum height=2.6cm, font=\footnotesize},
+  core/.style={draw, circle, thick, fill=violet!10, align=center, font=\footnotesize\bfseries, minimum size=2.2cm},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[core] (s) {SA scholar\\(Student +\\Scholar)};
+\node[ctx, fill=orange!10, above left=0.6cm and 0.2cm of s] (c1) {\textbf{1. Student -- CAAO}\\Application, screening,\\committee award, waitlist\\[2pt]\textit{Application, Committee-\\SessionEvent, DecisionPolicy}};
+\node[ctx, fill=green!10, above right=0.6cm and 0.2cm of s] (c2) {\textbf{2. Scholar -- Host office}\\Referral, schedule check,\\placement, weekly duty\\[2pt]\textit{Office, Timetable, WeekEvent,\\MatchingStrategy}};
+\node[ctx, fill=red!8, below=0.7cm of s] (c3) {\textbf{3. Scholar -- Academic life}\\Classes, holidays, grades,\\semester renewal\\[2pt]\textit{Student, SemesterEndEvent,\\SimConfig (calendar)}};
+\draw[arr] (c1) -- node[midway, left, font=\scriptsize] {who} (s);
+\draw[arr] (c2) -- node[midway, right, font=\scriptsize] {when, how many hours} (s);
+\draw[arr] (c3) -- node[midway, right, font=\scriptsize] {whether it continues} (s);
+\draw[arr, dashed] (c1.east) -- node[above, font=\scriptsize] {referral letter} (c2.west);
+\end{tikzpicture}
+\caption{The three ADNU contexts of the SA program and the classes that model each one}
+\label{fig:contexts}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Mapping of the three contexts to actors, rules, classes and outputs}
+\label{tab:contexts}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lLLLL@{}}
+\toprule
+Context & Actors & CAAO rules & Classes & Output measures \\
+\midrule
+Student--CAAO & Applicant, CAAO, Committee & Exam for incoming; QPI $\ge$ 2.5, no F/AF/INC for continuing; confidential ranking; waitlist & \code{Application} and subclasses, \code{Committee}\-\code{SessionEvent}, \code{DecisionPolicy} & Eligible share, approvals, need level of approved \\
+Scholar--Office & Scholar, office head & Referral letter; schedule checked by the office head; 3 h a day & \code{Office}, \code{Timetable}, \code{Scholar}, \code{MatchingStrategy}, \code{WeekEvent} & Placement delay, rejected referrals, hours, slot utilization \\
+Scholar--Academic life & Scholar as student, registrar calendar & 315 h and good standing every semester & \code{Student}, \code{SemesterEndEvent}, \code{SimConfig} & Renewal rate, short of hours, lost on grades, never placed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conceptual Framework}
+
+The conceptual framework follows the input--process--output form. The \emph{inputs} are the CAAO rules (fixed), the assumptions (configurable), and a random seed. The \emph{process} is the event-driven lifecycle. The \emph{outputs} are three data layers and their summary metrics. Figure~\ref{fig:lifecycle} shows the process. Each box is an event class or a method the event calls; each diamond is a rule.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.5cm,
+  box/.style={draw, rounded corners, align=center, font=\scriptsize, minimum width=2.3cm, minimum height=0.8cm, fill=blue!5},
+  dec/.style={draw, diamond, aspect=2.2, align=center, font=\scriptsize, inner sep=1pt, fill=yellow!10},
+  outc/.style={draw, align=center, font=\scriptsize, minimum width=2.0cm, minimum height=0.7cm, fill=gray!10},
+  arr/.style={-{Stealth[length=2mm]}},
+  lab/.style={font=\scriptsize}]
+\node[box] (apply) {Application arrives\\\code{ApplicationEvent}};
+\node[dec, below=of apply] (elig) {Eligible?\\\code{isEligible()}};
+\node[outc, right=1.1cm of elig] (nq) {Not qualified};
+\node[box, below=of elig] (rank) {Committee ranks\\\code{DecisionPolicy.rank()}};
+\node[dec, below=of rank] (slot) {Within open\\slots?};
+\node[outc, right=1.1cm of slot] (wl) {Waitlisted (40)\\or Not a Priority};
+\node[box, below=of slot] (refer) {Referral letter\\\code{ResultReleaseEvent}};
+\node[box, below=of refer] (match) {Office proposed\\\code{MatchingStrategy}};
+\node[dec, below=of match] (fit) {Free 3 h block\\every weekday?};
+\node[box, left=1.1cm of fit] (wait) {Try again\\next week};
+\node[box, below=of fit] (duty) {Weekly duty\\\code{WeekEvent}};
+\node[dec, below=of duty] (ren) {$\ge$ 315 h and\\good standing?};
+\node[outc, left=1.1cm of ren] (term) {Terminated;\\slot freed};
+\node[box, right=1.1cm of ren] (renewed) {Renewed for\\next semester};
+\draw[arr] (apply) -- (elig);
+\draw[arr] (elig) -- node[lab, above] {no} (nq);
+\draw[arr] (elig) -- node[lab, right] {yes} (rank);
+\draw[arr] (rank) -- (slot);
+\draw[arr] (slot) -- node[lab, above] {no} (wl);
+\draw[arr] (slot) -- node[lab, right] {yes} (refer);
+\draw[arr] (refer) -- (match);
+\draw[arr] (match) -- (fit);
+\draw[arr] (fit) -- node[lab, above] {no} (wait);
+\draw[arr] (wait) |- (match);
+\draw[arr] (fit) -- node[lab, right] {yes} (duty);
+\draw[arr] (duty) -- node[lab, right] {\code{SemesterEndEvent}} (ren);
+\draw[arr] (ren) -- node[lab, above] {no} (term);
+\draw[arr] (ren) -- node[lab, above] {yes} (renewed);
+\draw[arr] (renewed) |- (duty);
+\draw[arr, dashed] (term.west) -- ++(-0.5,0) |- node[lab, pos=0.25, left, align=right] {slot\\freed} (refer.west);
+\draw[arr, dashed] (wl.south) |- node[lab, pos=0.75, above] {promoted from waitlist} (refer.east);
+\end{tikzpicture}
+\caption{Lifecycle of an application and a scholar in SASimV2, with the class responsible for each step}
+\label{fig:lifecycle}
+\end{figure}
+
+\section{Class Diagrams}
+
+The design has two packages. \code{sasimv2.model} (Figure~\ref{fig:umlmodel}) holds \emph{what exists} at ADNU: students, their timetables, applications, scholars and offices. \code{sasimv2.engine} (Figure~\ref{fig:umlengine}) holds \emph{how it runs over time}: the event queue, the events, the strategies, the configuration and the data recorder. Model classes know nothing about time or randomness; engine classes know nothing about how a timetable stores its cells. Figure~\ref{fig:umllink} shows the only places where the two packages meet. The diagrams were drawn from the compiled V2 source, so every member, visibility and parameter name matches the code.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SASimV2-UML-model.png}
+\caption{UML class diagram of the package \code{sasimv2.model} (model view)}
+\label{fig:umlmodel}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[angle=90,height=0.88\textheight]{SASimV2-UML-engine.png}
+\caption{UML class diagram of the package \code{sasimv2.engine} (engine view, rotated)}
+\label{fig:umlengine}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SASimV2-UML-link.png}
+\caption{How the engine links to the model (link view), with the notation legend}
+\label{fig:umllink}
+\end{figure}
+
+The relationships, with the code that justifies each one, are:
+\begin{itemize}[noitemsep]
+  \item \textbf{Generalization.} \code{Application} is abstract and has two subclasses, \code{IncomingApplication} and \code{ContinuingApplication}, because the eligibility rule depends on the applicant type. \code{Event} is abstract and has five subclasses, one for each kind of occurrence.
+  \item \textbf{Realization.} \code{DecisionPolicy} and \code{MatchingStrategy} are interfaces with two implementations each. \code{Event} realizes the Java interface \code{Comparable<Event>}, and \code{NeedFirstPolicy} also realizes the Java interface \code{Comparator<Application>}, so that \code{Collections.sort()} can use it.
+  \item \textbf{Composition} (filled diamond). A \code{Student} owns its \code{Timetable} (1 to 1). \code{Simulation} owns its event queue (1 to 0..*), its offices (1 to 1..*) and its \code{ApplicantGenerator} (1 to 1): it creates all of them and nothing outside it keeps them.
+  \item \textbf{Aggregation} (hollow diamond). \code{Simulation} holds the \code{DataRecorder}, the two strategies, its scholars and its applications, but these are created or read elsewhere: the recorder is passed in and read after the run, one policy object is shared by every seed of a scenario, and the applications are also kept by the recorder.
+  \item \textbf{Association.} An \code{Application} refers to one applicant \code{Student} (a student has 1..* applications). A \code{Scholar} refers to exactly one \code{Student}; because a student can be awarded only once, a \code{Student} has 0..1 scholar roles. A \code{Scholar} has 0..1 \code{Office}, and an office hosts 0..* scholars up to its capacity.
+  \item \textbf{Dependency.} An \code{Office} reads a \code{Timetable} to check a schedule but does not keep it (\guillemotleft use\guillemotright). \code{ApplicantGenerator} creates students, timetables and applications, \code{CommitteeSessionEvent} creates scholars, and \code{Experiment} and \code{Main} create simulations and recorders (\guillemotleft create\guillemotright). Every event depends on \code{Simulation} through \code{process(sim)}.
+  \item \textbf{Nesting.} \code{Experiment.Scenario} is a static nested class of \code{Experiment}. \code{Experiment} does not keep scenarios as a field; it receives them as a parameter of \code{run()}.
+\end{itemize}
+
+\section{Parameter Justification}
+
+Each assumption in Table~\ref{tab:params} was chosen by one of three rules: (a) use the CAAO figure if there is one; (b) otherwise choose a value that is plausible for ADNU and keeps the system under the same pressure CAAO described; (c) if the value decides a result, make it a parameter or a strategy so its effect can be tested. The main choices are justified below.
+
+\paragraph{Slots and applicants.} The 199 slots are CAAO's historical figure. With 420 expected applicants a year, about 53\% pass screening, so roughly 220 eligible applicants compete for the slots that are open in a given year. The committee therefore has to rank, the waitlist matters, and the \emph{Not a Priority} outcome occurs, as CAAO described.
+
+\paragraph{Exam pass rate and need scale.} CAAO did not disclose the exam cutoff or an income threshold. Need is therefore a synthetic 1--5 scale skewed toward high need, because students self-select into a need-based program. The threshold of 2 excludes only the least needy (10\% of applicants). The 0.60 exam pass rate keeps incoming and continuing scholars at about half each among those approved (49.8\% incoming in the baseline).
+
+\paragraph{Offices and office hours.} 30 offices with 8 places each give 240 places for 199 scholars, so the binding constraint is \emph{fit}, not capacity. This matches CAAO's account that the office head checks the scholar's schedule. Three opening-hour patterns stand for a full-day office, a standard office day, and an afternoon-only office.
+
+\paragraph{Calendar and holidays.} Application dates follow the interview (window from about November, deadline in the second week of March, results two to three weeks before classes). Semester dates are typical of ADNU. Only fixed-date holidays are used. SASimV2 lists 16: the 14 national dates used by SASim-Lite plus April 10 and August 28, which the author added. August 28 is National Heroes Day only when it falls on the last Monday of August (2028 in the simulated years), so treating it as fixed is itself an assumption. Movable holidays such as Holy Week and class suspensions would remove still more duty days, so the model \emph{understates} the hours pressure.
+
+\paragraph{Saturday duty.} With three hours on each weekday, a semester of 92 to 96 working weekdays (V2 calendar) gives at most 276 to 288 hours, which is less than 315 (Section~\ref{sec:verification}). Since scholars do renew in practice, some extra duty must exist. Saturday duty is the simplest version of it. It is a parameter so that the weekdays-only case can be shown.
+
+\paragraph{Attendance and grades.} A 4\% absence rate and an 8\% lateness rate give an expected 2.84 hours per duty day. A QPI change with a standard deviation of 0.18 per semester and a 4\% chance of a failing mark produce grade losses of about 8\% of scholar-semesters. No penalty thresholds were stated by CAAO, so these are deliberately simple.
+
+\paragraph{Confidential rules as strategies.} The committee's ranking and the way a scholar is matched to an office were not disclosed. Instead of inventing a formula, SASimV2 implements two policies for each that bound the plausible range: \code{NeedFirstPolicy} (highest need first, ties by higher QPI) against \code{LotteryPolicy} (random order), and \code{ScheduleFitMatching} (propose only offices that fit the timetable) against \code{FirstAvailableMatching} (propose any office with room, and let the office head reject a misfit).
+
+\section{Design Decisions}
+
+\begin{enumerate}
+  \item \textbf{Discrete-event, not fixed time steps.} The program changes only at specific moments: an arrival, a committee session, a week of duty, the end of a semester. An event queue jumps from one moment to the next instead of ticking through empty days \cite{law2015simulation,banks2010discrete}. A two-year run needs about 950 events.
+  \item \textbf{A week is the duty event.} Hours are added per duty day inside a \code{WeekEvent}, which checks holidays and the semester window day by day. One event per week instead of one per scholar per day keeps the queue small without losing daily resolution in the hour count.
+  \item \textbf{Unknown rules are Strategies.} Following the Strategy pattern \cite{gamma1994design}, the committee and the matching step depend on interfaces. The simulation never knows which policy it runs, so experiments can swap policies without touching the engine.
+  \item \textbf{A scholar is a role, not a subclass.} \code{Scholar} holds a reference to a \code{Student} instead of extending it. A terminated scholar is still a student, and a Java object cannot change its class at run time. Composition over inheritance keeps the student's record intact through every state.
+  \item \textbf{Status as enumerations.} \code{ApplicationStatus} and \code{ScholarStatus} are enums. An earlier design used the State pattern for scholars. In the final model no behaviour differs by state except the checks in \code{Scholar}, so an enum is the simpler correct choice.
+  \item \textbf{Schedule fit per weekday.} The office head checks each weekday separately. The 3-hour block may sit at a different time on Monday than on Tuesday, because the daily time record logs each day on its own.
+  \item \textbf{One random stream per process.} Arrivals, applicant attributes, committee decisions, matching, attendance and grades each draw from their own seeded \code{Random}. Changing a strategy therefore cannot change who applies or who is absent: all scenarios face identical applicants (common random numbers \cite{law2015simulation}), and differences between scenarios come from the strategy alone.
+  \item \textbf{Three data layers.} The \code{DataRecorder} writes a bronze event log, silver tables (one row per application and one per scholar-semester) and a gold summary, borrowing the medallion layering used in data engineering \cite{databricks2024medallion}. Every reported number can be traced back to rows and events.
+  \item \textbf{Synthetic data only.} No real student is represented. This satisfies the Data Privacy Act \cite{ra10173} and lets the model be shared publicly.
+\end{enumerate}
+
+Published sources for each of these decisions are collected in the literature supplement of the SASim-Lite repository (\code{docs/literature/}), which SASimV2 shares.

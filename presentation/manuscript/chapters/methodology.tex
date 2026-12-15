@@ -1,0 +1,241 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Object-Oriented Methodology}
+\label{ch:method}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This chapter describes how the final system was reached. The work went through eight phases (Figure~\ref{fig:phases}). Two of them changed the course of the project: the redesign of December 8, which cut a 73-class build down to 27 types, and the rebuild of December 12--14, in which the author re-implemented that design by hand as SASimV2. Appendix~\ref{app:ai} states who, and what tool, produced each part.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  ph/.style={draw, rounded corners, fill=violet!6, align=center, font=\scriptsize, text width=1.45cm, minimum height=1.55cm},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[ph] (p1) {\textbf{1} Topic and scope\\Nov 13--20};
+\node[ph, right=0.2cm of p1] (p2) {\textbf{2} Require\-ments (CAAO)\\Nov 20--Dec 1};
+\node[ph, right=0.2cm of p2] (p3) {\textbf{3} Domain model\\Dec 1--4};
+\node[ph, right=0.2cm of p3] (p4) {\textbf{4} First build (73 classes)\\Dec 4--8};
+\node[ph, right=0.2cm of p4] (p5) {\textbf{5} Redesign: SASim-Lite\\Dec 8--12};
+\node[ph, right=0.2cm of p5, fill=green!10] (p6) {\textbf{6} UML mapping\\Dec 12};
+\node[ph, right=0.2cm of p6, fill=green!10] (p7) {\textbf{7} Rebuild: SASimV2\\Dec 12--14};
+\node[ph, right=0.2cm of p7, fill=magenta!8] (p8) {\textbf{8} Verify, experiment, document\\Dec 14--15};
+\foreach \a/\b in {p1/p2,p2/p3,p3/p4,p4/p5,p5/p6,p6/p7,p7/p8} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Phases of the modeling process}
+\label{fig:phases}
+\end{figure}
+
+\section{Phase 1: Topic Selection and Scoping}
+
+Three proposals were first drafted: the spread of respiratory illness over the class-timetable contact network, building evacuation, and the flow of single-use plastic under ADNU's plastic ban. The instructor then clarified the scope: simulate an \emph{existing} ADNU phenomenon, with no solution or intervention. The SA scholarship itself was proposed by a group member who is a current student assistant, and it was adopted. The process is real, it is run by identifiable offices, it has explicit rules, and it involves several actors whose decisions interact over time. Those properties suit an object-oriented simulation.
+
+\section{Phase 2: Requirements Gathering}
+
+An interview instrument was prepared with ten areas (general information, application, qualifications, evaluation, approval, assignment, duty and attendance, performance evaluation, renewal, and exceptions), together with lists of candidate application and scholar statuses to confirm (Appendix~\ref{app:interview}). The CAAO interview took place on November 23, 2026. The recording was transcribed with an automatic tool, organized into a summary with AI assistance, and checked against the transcript by the author.
+
+The interview changed the model in specific ways. It corrected an assumption that the program was for ``academically exempt'' students (it is for academically capable and financially challenged students). It established that the committee decides awards by confidential criteria, so no score formula may be invented. It confirmed the outcome labels \emph{Not a Priority at This Time} and \emph{Waitlisted}, the referral letter, the office head's schedule check, the daily time record, and renewal every semester. Every value the interview did not give was written into an \emph{assumption register}, which became the assumption half of Table~\ref{tab:params}.
+
+\section{Phase 3: Domain Modeling}
+
+Nouns from the interview (student, application, committee, scholar, office, referral letter, daily time record, evaluation, renewal) became candidate classes; verbs (apply, screen, rank, refer, attest, renew) became candidate methods. The first full design had 84 classes in three views and used four patterns: State for the scholar's status, Strategy for the unknown rules, Observer for metrics, and Factory for synthetic applicants. Cutting the classes marked as future scope (appeal, leave, misconduct, research centers) left 73 core classes.
+
+\section{Phase 4: First Build}
+
+A 73-class implementation was scaffolded with a complete engine, and the business rules were left as tasks. By December 8 the scope, pace and complexity of that codebase had become the main obstacle: it could not be finished or defended in the time left.
+
+\section{Phase 5: Redesign (SASim-Lite)}
+
+On December 8 the design was reduced to the classes needed to answer the four research questions. The test for each class was whether removing it would change any reported number. The State pattern became the enum \code{ScholarStatus}; the daily time record became an hours counter filled day by day in \code{WeekEvent}; referral letters, evaluations, appeals, leave and graduation were removed (Table~\ref{tab:scope}); Observer and Factory became one \code{DataRecorder} and one \code{ApplicantGenerator}; Strategy was kept, because it carries the main methodological idea. The result, SASim-Lite, has 27 types in two packages (Table~\ref{tab:classes}). Its code was generated with AI assistance and is the reference implementation against which SASimV2 was later checked.
+
+\begin{table}[htbp]
+\centering
+\caption{Types in the final design (identical in SASim-Lite and SASimV2)}
+\label{tab:classes}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+Package & Type & Responsibility \\
+\midrule
+\code{model} & \code{Student} & Synthetic student: id, type, need level, QPI, failing mark, timetable \\
+ & \code{Timetable} & Weekly class grid, Monday to Saturday, 24 half-hour cells from 7:00 to 19:00 \\
+ & \code{Application} (abstract) & Common application data and checks; abstract \code{isEligible()} and \code{type()} \\
+ & \code{IncomingApplication} & Eligibility rule for freshmen: scholarship exam passed \\
+ & \code{ContinuingApplication} & Eligibility rule for continuing students: QPI $\ge$ 2.5, no F/AF/INC \\
+ & \code{ApplicationStatus} (enum) & SUBMITTED, NOT\_QUALIFIED, APPROVED, WAITLISTED, NOT\_A\_PRIORITY \\
+ & \code{Scholar} & The SA role: office, referral and placement dates, hours, renew, terminate \\
+ & \code{ScholarStatus} (enum) & AWAITING\_PLACEMENT, ACTIVE, TERMINATED \\
+ & \code{Office} & Opening hours, capacity, the office head's schedule check \\
+\midrule
+\code{engine} & \code{Simulation} & Event queue, world state, shared actions, seven random streams \\
+ & \code{Event} (abstract) & Date, priority and order; abstract \code{process()}; ordering for the queue \\
+ & 5 event subclasses & Application, CommitteeSession, ResultRelease, Week, SemesterEnd \\
+ & \code{DecisionPolicy} + 2 & Interface for committee ranking; NeedFirst and Lottery \\
+ & \code{MatchingStrategy} + 2 & Interface for office proposal; ScheduleFit and FirstAvailable \\
+ & \code{SimConfig} & Every parameter in one place; CAAO values are \code{static final} \\
+ & \code{ApplicantGenerator} & Synthetic applicants and timetables \\
+ & \code{DataRecorder} & Bronze, silver and gold data of one run \\
+ & \code{Experiment} (+ nested \code{Scenario}) & Runs scenarios over many seeds; writes CSV files and confidence intervals \\
+\midrule
+\code{sasimv2} & \code{Main} & Command-line entry point \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phase 6: UML Mapping}
+
+Before any V2 code was written, the Lite design was mapped class by class into a working document: for each type its kind, the CAAO concept it represents, its attributes and operations with visibility, and the OOP concept it demonstrates; then a relationship table giving, for each pair of types, the relationship kind, its multiplicity and the line of code that justifies it. The document fixed an implementation order, from types with no dependencies up to \code{Main}. The UML diagrams in Chapter~\ref{ch:framework} were redrawn at the end from the compiled V2 code, and the mapping was corrected where the code had settled a detail differently (for example, \code{Office.fitsSaturday()} returns a \code{boolean} and delegates to a new \code{firstFreeBlock()} method).
+
+\section{Phase 7: Rebuild (SASimV2)}
+
+The author rebuilt the system from an empty repository, one class at a time, committing after each step. The commit history records the order:
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{Independent model types:} the two enums, \code{Timetable} and \code{Student}, which depend on nothing else in the project.
+  \item \textbf{The application hierarchy:} the abstract \code{Application}, then \code{IncomingApplication} and \code{ContinuingApplication} by extension (Listing~\ref{lst:elig}). The committee calls \code{isEligible()} without knowing which subclass it holds; this is the main use of polymorphism in the model.
+  \item \textbf{\code{Scholar} and \code{Office}}, completing the model package. \code{Office.takeSlot()} throws an exception if the office is full, so no other class can overfill it; \code{Scholar.addHours()} has no effect unless the scholar is active.
+  \item \textbf{\code{SimConfig}}, including \code{copy()} for experiments.
+  \item \textbf{The strategies:} \code{DecisionPolicy}, \code{NeedFirstPolicy} with a hand-written \code{Comparator} (Listing~\ref{lst:compare}), \code{LotteryPolicy}, and the two matching strategies.
+  \item \textbf{\code{ApplicantGenerator} and \code{DataRecorder}}, with the bronze, silver and gold layers.
+  \item \textbf{\code{Event} and \code{Simulation}}, the discrete-event core (Algorithm~\ref{alg:loop}, Listing~\ref{lst:loop}).
+  \item \textbf{The five event subclasses, \code{Experiment} and \code{Main}}, followed by a commit that fixed typos, parameter order and dependencies until the project compiled.
+\end{enumerate}
+
+\begin{lstlisting}[float=tbp,caption={Polymorphic eligibility (\code{IncomingApplication} and \code{ContinuingApplication})},label={lst:elig}]
+// IncomingApplication
+@Override
+public boolean isEligible(double minQpi, int minNeed) {
+    return passesCommonChecks(minNeed) && passedExam;
+}
+// ContinuingApplication
+@Override
+public boolean isEligible(double minQpi, int minNeed) {
+    return passesCommonChecks(minNeed) && getApplicant().meetsAcademicStanding(minQpi);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[float=tbp,caption={\code{NeedFirstPolicy.compare()}: higher need first, then higher current QPI},label={lst:compare}]
+public int compare(Application a, Application b) {
+    int needA = a.getApplicant().getNeedLevel();
+    int needB = b.getApplicant().getNeedLevel();
+    if (needA != needB) {
+        return Integer.compare(needB, needA); // higher need first
+    }
+    double qpiA = a.getApplicant().getQpi();
+    double qpiB = b.getApplicant().getQpi();
+    return Double.compare(qpiB, qpiA);        // higher QPI first
+}
+\end{lstlisting}
+
+\begin{algorithm}[H]
+\caption{Discrete-event loop of \code{Simulation}}
+\label{alg:loop}
+\begin{algorithmic}[1]
+\REQUIRE configuration \textit{cfg}, decision policy \textit{dp}, matching strategy \textit{ms}, seed
+\ENSURE event log, silver tables and summary metrics in the \code{DataRecorder}
+\STATE build offices; schedule the calendar events of every school year
+\WHILE{the event queue is not empty}
+  \STATE $e \leftarrow$ earliest event (date, then priority, then insertion order)
+  \STATE $\textit{now} \leftarrow e.\textit{date}$
+  \STATE $e.\textit{process}(\textit{simulation})$ \COMMENT{may schedule further events}
+\ENDWHILE
+\STATE record the final status of every application
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lstlisting}[float=tbp,caption={The main loop (\code{Simulation.run}) and event ordering (\code{Event.compareTo})},label={lst:loop}]
+public void run() {
+    buildOffices();
+    scheduleCalendar();
+    while (!events.isEmpty()) {
+        Event e = events.poll();   // PriorityQueue<Event>
+        now = e.getDate();
+        e.process(this);           // runtime polymorphism
+    }
+    recorder.finish(allApplications, promoted);
+}
+
+@Override
+public int compareTo(Event other) {   // in Event
+    int c = date.compareTo(other.date);
+    if (c != 0) { return c; }
+    c = Integer.compare(priority, other.priority);
+    if (c != 0) { return c; }
+    return Long.compare(order, other.order);
+}
+\end{lstlisting}
+
+\paragraph{The five events.} \code{ApplicationEvent} creates one applicant and schedules the next arrival after an exponential gap of $-\ln(1-U)/\lambda$ days, which makes arrivals a Poisson process with rate $\lambda$ = 420 applicants over the application window \cite{law2015simulation}. \code{CommitteeSessionEvent} clears last cycle's waitlist, screens, ranks through the injected \code{DecisionPolicy}, awards, waitlists and marks the rest. \code{ResultReleaseEvent} refers the new scholars. \code{WeekEvent} attempts placements and adds the week's duty hours day by day. \code{SemesterEndEvent} updates grades, applies the renewal rule in a fixed order (never placed, short of hours, low grades, renewed), frees slots and promotes from the waitlist.
+
+\paragraph{The strategies.} The two interfaces (Listing~\ref{lst:strategy}) are the only types the engine knows for the confidential rules. \code{Main} or \code{Experiment} chooses the implementations and passes them to the \code{Simulation} constructor (constructor dependency injection). Adding a policy means writing one class; nothing else changes.
+
+\begin{lstlisting}[float=tbp,caption={The Strategy interfaces for the two confidential rules},label={lst:strategy}]
+public interface DecisionPolicy {
+    // eligible applications in the order the committee would award them
+    ArrayList<Application> rank(ArrayList<Application> eligible, Random random);
+    String name();
+}
+
+public interface MatchingStrategy {
+    // an office from those with room (already shuffled), or null if none suits
+    Office choose(Scholar scholar, ArrayList<Office> officesWithRoom, SimConfig cfg);
+    String name();
+}
+\end{lstlisting}
+
+\paragraph{Coding style.} The code uses the constructs of the course's laboratory exercises: classes and objects, constructors, \code{private} fields with getters, inheritance with \code{super} and \code{@Override}, abstract classes, interfaces, enums, \code{ArrayList}, \code{if}/\code{else}, and \code{for} and \code{while} loops. Sorting uses a hand-written \code{compare()} instead of lambda expressions, and \code{instanceof} is followed by an explicit cast.
+
+\section{Phase 8: Verification, Experimentation and Documentation}
+\label{sec:diff}
+
+\paragraph{Differential testing against SASim-Lite.} Because both programs implement the same design with the same seeds, any difference in their output points to a difference in the code. The first V2 experiment did not match Lite: baseline renewal was 67.2\% against Lite's 76.4\%, and the weekdays-only scenario approved only about 200 scholars over two years. A normalized comparison of the two source trees (comments and formatting removed) located four differences that change behaviour or output:
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{An inverted condition in \code{Simulation.openSlots()}} (Listing~\ref{lst:openslots}). V2 counted \emph{terminated} scholars as holding a slot, so the committee saw the wrong number of open slots and over- or under-awarded. This was a defect. It was corrected.
+  \item \textbf{Two holidays added to \code{SimConfig.HOLIDAYS}} (April 10 and August 28). This was a deliberate model change by the author and was kept; its effect is reported as a calendar sensitivity result in Chapter~\ref{ch:analysis}.
+  \item \textbf{An office closing cell of 124 instead of 24} in \code{buildOffices()}. It had no effect on any output, because \code{Timetable.isFree()} rejects blocks that run past the last cell, but it was corrected.
+  \item \textbf{Two output-only defects}: a log message used the format specifier \code{\%h} (a hash code) where a number of hours was meant, and the CSV headers had spaces after the commas. Both were corrected.
+\end{enumerate}
+
+\begin{lstlisting}[float=tbp,caption={The \code{openSlots()} defect found by differential testing, after correction},label={lst:openslots}]
+public int openSlots() {
+    int taken = 0;
+    for (Scholar s : scholars) {
+        if (s.getStatus() != ScholarStatus.TERMINATED) {  // was == in the first V2 build
+            taken++;
+        }
+    }
+    int open = cfg.scholarSlots - taken;
+    if (open < 0) {
+        open = 0;
+    }
+    return open;
+}
+\end{lstlisting}
+
+With the defect fixed and Lite's 14-holiday calendar restored temporarily, SASimV2 reproduced SASim-Lite's committed gold summaries \emph{byte for byte}, for both the two-year and the four-year experiment. The rebuild is therefore behaviourally identical to the reference design except for the two holidays the author chose to add. All results in Chapter~\ref{ch:analysis} come from the corrected V2 with its 16-holiday calendar.
+
+\paragraph{Experiments.} The experiment compares five scenarios: the four combinations of the two committee policies and the two matching strategies, all with Saturday duty allowed, plus the baseline with weekday duty only. Each scenario runs 30 seeds (42 to 71) over two school years (AY 2027--28 and 2028--29), with the same seeds in every scenario. A second run over four school years checks that the conclusions do not depend on one particular calendar.
+
+\section{Object-Oriented Concepts in the Final System}
+
+\begin{table}[htbp]
+\centering
+\caption{Where each object-oriented concept appears}
+\label{tab:oop}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Concept & Where and why \\
+\midrule
+Encapsulation & Fields are private, with one exception: \code{IncomingApplication.passedExam} is \code{public} in V2 (it has a getter, \code{hasPassedExam()}, so it can be made private without other changes). \code{Office.takeSlot()} refuses to overfill; \code{Scholar.addHours()} ignores inactive scholars; \code{Student} grades change only through \code{updateGrades()}. \\
+Abstraction & \code{Application} and \code{Event} are abstract; the engine works with them without knowing the concrete type. \code{DecisionPolicy} and \code{MatchingStrategy} expose only what the engine needs. \\
+Inheritance & \code{Application} $\rightarrow$ 2 subclasses; \code{Event} $\rightarrow$ 5 subclasses. Inheritance is used only where the subclass \emph{is a} kind of its parent. \\
+Polymorphism & \code{isEligible()}, \code{type()}, \code{process()}, \code{rank()} and \code{choose()} are called through the parent type or the interface; the object decides what runs. \\
+Composition & \code{Student} owns its \code{Timetable}; \code{Simulation} owns its generator, offices and event queue. \code{Scholar} is linked to a \code{Student} instead of extending it. \\
+Interfaces and Strategy & Confidential rules are interfaces with interchangeable implementations, injected through the \code{Simulation} constructor and compared in \code{Experiment} \cite{gamma1994design}. \\
+Enumerations & Status labels are enums, so an invalid status cannot be written. \\
+Constants & \code{SimConfig}'s CAAO values are \code{static final}; \code{SimConfig.copy()} gives each run its own configuration, so runs cannot interfere with each other. \\
+Multiple interfaces & \code{NeedFirstPolicy} implements both \code{DecisionPolicy} (what the committee does) and \code{Comparator<Application>} (how two applications compare when sorted). \\
+Nested class & \code{Experiment.Scenario} is a static nested class: it only makes sense inside an experiment. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -15,13 +15,13 @@ will collect data of one run in three layers via a small medallion architecture
 */
 
 public class DataRecorder {
-    public static final String EVENTS_HEADER = "seed, scenario, date, event, student_id, detail";
+    public static final String EVENTS_HEADER = "seed,scenario,date,event,student_id,detail";
 
     public static final String APPLICATIONS_HEADER =
-            "seed, scenario, student_id, type, need_level, qpi_at_application, documents_complete, passed_exam, eligible, status, promoted";
+            "seed,scenario,student_id,type,need_level,qpi_at_application,documents_complete,passed_exam,eligible,status,promoted";
 
     public static final String SEMESTERS_HEADER =
-            "seed, scenario, semester, student_id, type, need_level, office, referred_on, placed_on, placement_delay_days, hours, qpi_end, outcome";
+            "seed,scenario,semester,student_id,type,need_level,office,referred_on,placed_on,placement_delay_days,hours,qpi_end,outcome";
     
    private long seed;
    private String scenario;

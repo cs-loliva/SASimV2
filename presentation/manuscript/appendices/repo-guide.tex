@@ -1,0 +1,88 @@
+\chapter{GitHub Repository Guide}
+\label{app:repo}
+
+The source is in the repository \url{https://github.com/cs-loliva/SASimV2}.
+
+\section{Structure}
+
+\begin{lstlisting}[language={},numbers=none,caption={Repository layout}]
+SASimV2/
+  run.bat, run.sh                compile and run (any program option can follow)
+  reproduce.bat, reproduce.sh    both experiments + analysis = all of Chapter 4
+  src/sasimv2/
+    Main.java                    entry point, command-line options
+    model/                       WHAT exists at ADNU (9 types)
+      Student, Timetable, Application (abstract), IncomingApplication,
+      ContinuingApplication, ApplicationStatus (enum), Scholar,
+      ScholarStatus (enum), Office
+    engine/                      HOW it runs over time (17 types)
+      Simulation, SimConfig, Event (abstract), ApplicationEvent,
+      CommitteeSessionEvent, ResultReleaseEvent, WeekEvent,
+      SemesterEndEvent, ApplicantGenerator, DecisionPolicy,
+      NeedFirstPolicy, LotteryPolicy, MatchingStrategy,
+      ScheduleFitMatching, FirstAvailableMatching, DataRecorder,
+      Experiment (with nested Scenario)
+  analysis/
+    chapter4.py                  every Chapter 4 number and figure, from the CSVs
+    requirements.txt             pandas, matplotlib
+  presentation/
+    uml/                         SASimV2-UML.drawio (model, engine and link
+                                 pages) and a PNG of each page
+    manuscript/                  this document (LaTeX source and PDF)
+    slides/                      defense slide deck
+  output/                        CSV files written by the program (generated,
+                                 not committed; see .gitignore)
+\end{lstlisting}
+
+\section{How to Run}
+
+A Java Development Kit (JDK) 11 or newer is required; the simulation needs no libraries. The analysis needs Python 3 with pandas and matplotlib (\code{pip install -r analysis/requirements.txt}). On Windows, from the repository folder:
+
+\begin{table}[H]
+\centering
+\caption{Commands (Windows; use \code{./run.sh} and \code{./reproduce.sh} on macOS or Linux)}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Command & What it does \\
+\midrule
+\code{run.bat} & Narrated demonstration: one run, seed 42, two school years; writes \code{output/demo/} \\
+\code{run.bat -{}-seed 7 -{}-matching first} & Demonstration with another seed and blind matching \\
+\code{run.bat -{}-policy lottery -{}-weekdays-only} & Lottery committee, no Saturday duty \\
+\code{run.bat -{}-experiment} & 5 scenarios $\times$ 30 seeds, two years; prints the table; writes \code{output/experiment/} \\
+\code{run.bat -{}-experiment -{}-years 4 -{}-out output/years4} & Robustness run over four school years \\
+\code{python analysis\textbackslash chapter4.py} & Reads both experiments; writes \code{analysis/chapter4\_results.md} (every number in Chapter~\ref{ch:analysis}, by table) and \code{analysis/figures/} (Figures 4.1--4.4) \\
+\code{reproduce.bat} & The last three commands in order: all of Chapter~\ref{ch:analysis} from scratch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Other options: \code{-{}-seeds N} (seeds per scenario), \code{-{}-years N} (school years per run), \code{-{}-out DIR} (output folder). In experiment mode the five scenarios are fixed, so \code{-{}-policy}, \code{-{}-matching} and \code{-{}-weekdays-only} apply to the demonstration only. \code{run.bat} is equivalent to compiling by hand:
+
+\begin{lstlisting}[language={},numbers=none,caption={What \code{run.bat} does}]
+mkdir out
+dir /s /b src\*.java > out\sources.txt
+javac -d out @out\sources.txt
+java -cp out sasimv2.Main %*
+\end{lstlisting}
+
+\paragraph{How the analysis uses the data.} The Java program writes the three data layers as CSV files; Python only reads them. \code{chapter4.py} loads the gold summary for the scenario table, and the silver tables for everything the gold layer does not summarize: hours distributions, outcomes per semester, grade losses by QPI at application (scholar-semesters joined to applications on seed and student id), and the seed-by-seed paired comparisons. The duty days per semester are recomputed from the holiday list in \code{SimConfig.java}, so the calendar arithmetic always follows the code.
+
+\section{Navigating the Code}
+
+A reader new to the code should read it in this order:
+\begin{enumerate}[noitemsep]
+  \item \code{engine/SimConfig.java}: every parameter, with CAAO values marked \code{static final}.
+  \item \code{engine/Simulation.java}: the event loop (\code{run()}), the calendar, and the shared actions (placement, waitlist promotion, attendance).
+  \item \code{engine/Event.java}, then the five events in the order they occur in a year: Application, CommitteeSession, ResultRelease, Week, SemesterEnd.
+  \item \code{model/Application.java} and its two subclasses: the eligibility rules.
+  \item \code{model/Office.java}: the office head's schedule check.
+  \item The two Strategy interfaces and their implementations.
+  \item \code{engine/DataRecorder.java} and \code{engine/Experiment.java}: how numbers become CSV files and confidence intervals.
+\end{enumerate}
+
+The UML file \code{presentation/uml/SASimV2-UML.drawio} opens in draw.io (desktop or \url{https://app.diagrams.net}). Its three pages are the model view, the engine view, and the link view showing how the engine uses the model.
+
+\section{Building This Document}
+
+From \code{presentation/manuscript}: \code{pdflatex main}, \code{bibtex main}, then \code{pdflatex main} twice. The folder contains the department class file \code{etd.cls}, edited only so that a single author's title page prints correctly, and the ACM bibliography style. It can also be uploaded to Overleaf as is.

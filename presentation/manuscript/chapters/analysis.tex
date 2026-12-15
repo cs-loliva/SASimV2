@@ -1,0 +1,246 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{System Analysis}
+\label{ch:analysis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The system is evaluated on three criteria: complexity, functionality and structural validity. The last section reports the experimental results that answer the statement of the problem. Every number comes from the CSV files written by SASimV2 after the corrections of Section~\ref{sec:diff}. The script \code{analysis/chapter4.py} recomputes all of them, and draws the four figures, from those files; \code{reproduce.bat} runs both experiments and the script in one step (Appendix~\ref{app:repo}).
+
+\section{Complexity}
+
+\paragraph{Structural complexity.} Table~\ref{tab:metrics} summarizes the size of the code. The design is small on purpose, but every relationship type of the class diagram appears at least once, and the two hierarchies and two interfaces carry most of the behaviour.
+
+\begin{table}[htbp]
+\centering
+\caption{Structural metrics of the SASimV2 source code}
+\label{tab:metrics}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Value \\
+\midrule
+Packages & 2 (+ \code{Main} in \code{sasimv2}) \\
+Source files / types & 27 (+ 1 nested class) \\
+Abstract classes / interfaces / enums & 2 / 2 / 2 \\
+Concrete subclasses of \code{Event} / of \code{Application} & 5 / 2 \\
+Implementations per Strategy interface & 2 \\
+Maximum inheritance depth & 2 \\
+Lines of Java (all / non-blank) & 1{,}944 / 1{,}669 \\
+External libraries & none (Java standard library only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Behavioural complexity.} One two-year run processes about 945 events: about 846 applications, two committee sessions, two result releases, 91 weekly events and four semester ends. The weekly events do most of the work: each attempts placements and adds hours for up to 199 scholars over six days. Seven seeded random streams drive office hours, arrivals, applicant attributes, committee order, matching, attendance and grades. The state of the system is the set of applications, scholars, offices and the waitlist, and it changes through three interacting cycles: the yearly admission cycle, the weekly duty cycle and the semester renewal cycle. No outcome rate is an input. The renewal rate, for example, emerges from hours, grades and placement together.
+
+\paragraph{Computational cost.} The full experiment (5 scenarios $\times$ 30 seeds, 150 runs) finishes in about 2 seconds, including the start of the Java virtual machine, so many replications and sensitivity runs are practical.
+
+\section{Functionality}
+
+\paragraph{What the system can do.}
+\begin{itemize}[noitemsep]
+  \item Run a narrated demonstration of two school years with any seed, policy, matching strategy or Saturday setting (Appendix~\ref{app:sample} shows seed 42).
+  \item Run a full experiment over several scenarios and seeds, and report means with 95\% confidence intervals.
+  \item Export every run as three data layers (bronze events, silver applications and scholar-semesters, gold summary).
+  \item Change any assumption in one place (\code{SimConfig}) or from the command line (\code{-{}-years}, \code{-{}-seed}, \code{-{}-seeds}, \code{-{}-policy}, \code{-{}-matching}, \code{-{}-weekdays-only}, \code{-{}-out}).
+  \item Accept a new committee policy or matching strategy as one new class, without changes to the engine.
+\end{itemize}
+
+\paragraph{What the system cannot do.}
+\begin{itemize}[noitemsep]
+  \item Predict CAAO's actual numbers: committee criteria, office hours and timetables are synthetic, so outputs are conditional on the assumptions.
+  \item Represent appeals, leave, transfers between offices, make-up duty, graduation or the research-assistant track.
+  \item Model movable holidays, class suspensions or exam weeks.
+  \item Link financial need or duty load to academic performance; grades change independently of hours worked.
+  \item Animate a run; output is text and CSV.
+\end{itemize}
+
+\paragraph{Real-world rules included.} Table~\ref{tab:trace} traces every rule CAAO stated to the code that enforces it.
+
+\begin{table}[htbp]
+\centering
+\caption{Traceability from CAAO rules to the code}
+\label{tab:trace}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+CAAO rule (interview) & Enforced in \\
+\midrule
+315 hours per semester, 3 hours a day & \code{SimConfig.REQUIRED\_HOURS}, \code{DUTY\_HOURS\_PER\_DAY}; \code{SemesterEndEvent}; \code{Office.fitsWeekdays()} (3-hour block) \\
+Incoming applicants pass the scholarship exam & \code{IncomingApplication.isEligible()} \\
+Continuing applicants: QPI $\ge$ 2.5, no F, AF or INC & \code{ContinuingApplication.isEligible()}, \code{Student.meetsAcademicStanding()} \\
+Academically capable and financially challenged & \code{Application.passesCommonChecks()} (need threshold) \\
+Committee decides; criteria confidential & \code{CommitteeSessionEvent} delegates to \code{DecisionPolicy} \\
+\emph{Not a Priority at This Time} or Waitlisted, not rejected & \code{ApplicationStatus.NOT\_A\_PRIORITY}, \code{WAITLISTED} \\
+Results 2--3 weeks before classes; referral letter & \code{ResultReleaseEvent} (3 weeks before), \code{Scholar.refer()} \\
+Office head checks the schedule & \code{Office.fitsWeekdays()}, called in \code{Simulation.tryPlacements()} \\
+Hours logged per day and attested & Hours added per duty day in \code{WeekEvent}; holidays skipped \\
+Renewal every semester on hours and standing & \code{SemesterEndEvent} \\
+About 199 scholars & \code{SimConfig.scholarSlots}; enforced by \code{Simulation.openSlots()} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Structural Validity}
+\label{sec:verification}
+
+Structural validity asks whether the model's structure produces outcomes that the rules allow and no others \cite{sargent2013verification}. Two kinds of evidence were used.
+
+\paragraph{Differential validation.} As described in Section~\ref{sec:diff}, SASimV2 with SASim-Lite's calendar reproduces Lite's gold summaries byte for byte over both the two-year and the four-year experiment (150 runs each). Since the two programs were written independently, one by hand and one with AI assistance, agreement down to the last digit is strong evidence that both implement the same design.
+
+\paragraph{Rule checks on the output.} Table~\ref{tab:checks} lists checks run on the silver and gold layers of the corrected V2.
+
+\begin{table}[htbp]
+\centering
+\caption{Structural checks on the SASimV2 output; all pass}
+\label{tab:checks}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Lr@{}}
+\toprule
+Check & Result \\
+\midrule
+The four renewal outcomes form a partition of scholar-semesters & pass \\
+Every renewed scholar has at least 315 h and QPI at least 2.5 & pass \\
+No scholar renders more than 3 h $\times$ the duty days available (2- and 4-year runs) & pass \\
+With weekdays only, no scholar reaches 315 h (maximum observed: 285.5 h) & pass \\
+No semester holds more than 199 scholars (maximum observed: 199) & pass \\
+Every scenario sees the same number of applicants for a given seed (common random numbers) & pass \\
+The gold renewal rate equals the mean recomputed from silver rows (max difference 0.0004) & pass \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{The weekday ceiling.} The fourth check is arithmetic that can be done by hand. With the V2 calendar a semester has 92 to 96 non-holiday weekdays, so weekday duty alone yields at most 276 to 288 hours, below 315 (Table~\ref{tab:semesters}). The simulation agrees: in the weekdays-only scenario nobody renews and the highest total is 285.5 hours.
+
+\section{Experimental Results}
+
+Table~\ref{tab:gold} is the main result. Rows marked with an interval give the mean of 30 seeds and its 95\% confidence interval.
+
+\begin{table}[htbp]
+\centering
+\caption{Main experiment: 5 scenarios $\times$ 30 seeds, 2 school years (gold layer)}
+\label{tab:gold}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Metric & NeedFirst + ScheduleFit & NeedFirst + FirstAvailable & Lottery + ScheduleFit & Lottery + FirstAvailable & Weekdays only \\
+\midrule
+Renewal rate (\%) & 70.6 [69.9, 71.2] & 67.9 [66.7, 69.0] & 70.0 [69.2, 70.8] & 67.7 [66.6, 68.8] & 0.0 [0.0, 0.0] \\
+Short of 315 h (\%) & 13.2 & 15.3 & 13.3 & 15.4 & 82.8 \\
+Lost on grades (\%) & 8.1 & 7.8 & 8.5 & 8.1 & 0.0 \\
+Never placed (\%) & 8.1 & 9.0 & 8.3 & 8.9 & 17.2 \\
+Placement delay (days) & 8.2 [8.0, 8.5] & 12.1 [11.6, 12.6] & 8.1 [7.8, 8.5] & 11.9 [11.3, 12.6] & 7.5 [7.1, 7.9] \\
+Rejected referrals per placement & 0.00 & 5.55 & 0.00 & 5.44 & 0.00 \\
+Hours per placed semester & 322.8 & 321.3 & 322.8 & 321.3 & 266.1 \\
+Slot utilization (\%) & 78.7 & 76.2 & 78.2 & 76.2 & 45.1 \\
+Approved (2 years) & 321 & 329 & 322 & 329 & 434 \\
+Mean need of approved (1--5) & 3.89 & 3.89 & 3.62 & 3.62 & 3.67 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_outcomes_by_scenario.png}
+\caption{Renewal outcomes by scenario (share of scholar-semesters, 30 seeds)}
+\label{fig:outcomes}
+\end{figure}
+
+\subsection{Research question 1: can 315 hours be met?}
+
+Only with Saturday duty. With it, the median placed scholar renders 323.5 hours, 8.5 hours (about three duty days) above the requirement, and 13.2\% of scholar-semesters in the baseline still end short. The distribution (Figure~\ref{fig:hours}) shows why: in first semesters the bulk of scholars finishes just above the line, and 55.7\% of placed first-semester scholars end between 315 and 325 hours.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_hours_distribution.png}
+\caption{Hours rendered per placed scholar-semester, baseline, by semester}
+\label{fig:hours}
+\end{figure}
+
+The four-year run shows that the shortfall follows the calendar (Figure~\ref{fig:dutydays}, Table~\ref{tab:semesters}). With the same rules and the same applicants, the share short of hours falls from 26.5\% in a 112-day semester to 14.4\% at 113 days, about 8\% at 114, 4.1\% at 115 and 1.8\% at 116: each extra duty day roughly halves it. First semesters lose more weekdays to fixed holidays (August 21 and 28, November 1--2 and 30, December 8), so they average 20.5\% short against 2.9\% in second semesters.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_shortfall_vs_duty_days.png}
+\caption{Share of scholars short of 315 hours against duty days available (baseline, 4 school years, 30 seeds)}
+\label{fig:dutydays}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Duty days and outcomes per semester (baseline, 4 school years, 30 seeds)}
+\label{tab:semesters}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Semester & Weekdays & Saturdays & Duty days & Renewed \% & Short \% & Grades \% & Never placed \% \\
+\midrule
+AY2027-1 & 95 & 18 & 113 & 59.0 & 14.6 & 9.3 & 17.1 \\
+AY2027-2 & 96 & 20 & 116 & 85.5 & 1.8 & 9.7 & 2.9 \\
+AY2028-1 & 92 & 20 & 112 & 60.8 & 26.5 & 6.1 & 6.7 \\
+AY2028-2 & 95 & 20 & 115 & 85.8 & 4.1 & 7.7 & 2.5 \\
+AY2029-1 & 93 & 19 & 112 & 60.4 & 26.6 & 5.9 & 7.1 \\
+AY2029-2 & 94 & 20 & 114 & 83.2 & 8.7 & 6.3 & 1.8 \\
+AY2030-1 & 95 & 18 & 113 & 71.4 & 14.3 & 6.5 & 7.8 \\
+AY2030-2 & 94 & 20 & 114 & 84.2 & 7.7 & 6.5 & 1.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Calendar sensitivity (V2 against Lite).} The two holidays added in V2 remove exactly one duty day from every semester: August 28 from each first semester and April 10 from each second semester, because both always fall between Monday and Saturday (Saturday counts as a duty day when Saturday duty is allowed). Holding everything else fixed, baseline renewal drops from 76.4\% with Lite's 14 holidays to 70.6\% with V2's 16, and the share short of hours rises from 7.5\% to 13.2\%. Two calendar dates move renewal by almost six points, more than any discretionary rule in the model.
+
+\subsection{Research question 2: does matching matter?}
+
+Yes, moderately. Blind matching (\code{FirstAvailable}) bounces about 5.5 referrals per placement, each one an office head rejecting a schedule clash, and placement takes about 12 days instead of 8 (Figure~\ref{fig:matching}). Renewal is 2.3 to 2.7 points higher with schedule-aware matching, and the paired comparison in Table~\ref{tab:paired} shows the gain is clear for both committee policies.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_matching_delay_renewal.png}
+\caption{Placement delay and renewal rate by scenario (mean of 30 seeds, 95\% confidence interval)}
+\label{fig:matching}
+\end{figure}
+
+\subsection{Research question 3: does the committee policy matter?}
+
+It changes \emph{who} is admitted far more than how they fare. NeedFirst admits needier students (mean need 3.89 against 3.62 under Lottery). Its renewal edge over Lottery is 0.58 points, and with 30 paired seeds the 95\% interval includes zero (Table~\ref{tab:paired}). In SASim-Lite the same comparison was about one point and just significant; with the V2 calendar the larger calendar effect absorbs it. The model does not link need to performance, so any effect of need on outcomes would have to be added as an assumption.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired comparisons of renewal rate, scenario A $-$ scenario B (percentage points, 30 common seeds)}
+\label{tab:paired}
+\scriptsize
+\begin{tabular}{@{}lrccrr@{}}
+\toprule
+Comparison & Mean & 95\% CI & Joint 95\% (Bonferroni) & Corr. & Seeds A better \\
+\midrule
+ScheduleFit $-$ FirstAvailable (NeedFirst) & +2.72 & [1.82, 3.61] & [1.61, 3.82] & 0.60 & 28/30 \\
+ScheduleFit $-$ FirstAvailable (Lottery) & +2.31 & [1.35, 3.27] & [1.12, 3.50] & 0.54 & 24/30 \\
+NeedFirst $-$ Lottery (ScheduleFit) & +0.58 & [-0.14, 1.30] & [-0.32, 1.48] & 0.48 & 18/30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Research question 4: why do scholarships end?}
+
+In the baseline, 13.2\% of scholar-semesters end short of hours, 8.1\% on grades and 8.1\% never placed. Hours dominate in first semesters and grades in second semesters. Grade risk is a gradient: by QPI at application, 22.1\% of scholar-semesters below 2.75 end on grades, against 7.0\% at 2.75--2.99, 4.0\% at 3.00--3.24 and 3.2\% at 3.25 and above. Incoming scholars lose more on grades than continuing ones (9.4\% against 6.8\%). Never-placed outcomes concentrate in the first simulated semester (17.1\%), when all 199 scholars are new; later semesters show 2--8\%. About 8\% of scholars are never placed while about 21\% of slots sit idle, so the cause is fit between timetables and office hours, not supply.
+
+\subsection{Robustness}
+
+Over four school years (Table~\ref{tab:robust}) every ranking from the main experiment holds. Renewal is about 1.5 points higher because the cold-start year weighs less.
+
+\begin{table}[htbp]
+\centering
+\caption{Robustness run: 5 scenarios $\times$ 30 seeds, 4 school years}
+\label{tab:robust}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Metric & NeedFirst + ScheduleFit & NeedFirst + FirstAvailable & Lottery + ScheduleFit & Lottery + FirstAvailable & Weekdays only \\
+\midrule
+Renewal rate (\%) & 72.1 & 69.6 & 70.8 & 69.1 & 0.0 \\
+Short of 315 h (\%) & 14.2 & 16.0 & 14.4 & 15.9 & 83.2 \\
+Never placed (\%) & 6.5 & 7.4 & 6.6 & 7.1 & 16.8 \\
+Placement delay (days) & 10.2 & 14.5 & 10.4 & 14.2 & 6.7 \\
+\bottomrule
+\end{tabularx}
+\end{table}

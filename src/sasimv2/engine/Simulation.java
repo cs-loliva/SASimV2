@@ -91,7 +91,7 @@ public class Simulation {
             int close;
             if (r < 0.45) { //0700-1900
                 open = 0;
-                close = 124;
+                close = 24;
             } else if (r < 0.75) { //0800-1700
                 open = 2;
                 close = 20;
@@ -175,7 +175,7 @@ public class Simulation {
     public int openSlots() {
         int taken = 0;
         for (Scholar s : scholars) {
-            if (s.getStatus() == ScholarStatus.TERMINATED) {
+            if (s.getStatus() != ScholarStatus.TERMINATED) {
                 taken++;
             }
         }
