@@ -154,7 +154,7 @@ Each assumption in Table~\ref{tab:params} was chosen by one of three rules: (a) 
 \section{Design Decisions}
 
 \begin{enumerate}
-  \item \textbf{Discrete-event, not fixed time steps.} The program changes only at specific moments: an arrival, a committee session, a week of duty, the end of a semester. An event queue jumps from one moment to the next instead of ticking through empty days \cite{law2015simulation,banks2010discrete}. A two-year run needs about 950 events.
+  \item \textbf{Discrete-event, instead of fixed time steps.} The program changes only at specific moments: an arrival, a committee session, a week of duty, the end of a semester. An event queue jumps from one moment to the next instead of ticking through empty days \cite{law2015simulation,banks2010discrete}. A two-year run needs about 950 events.
   \item \textbf{A week is the duty event.} Hours are added per duty day inside a \code{WeekEvent}, which checks holidays and the semester window day by day. One event per week instead of one per scholar per day keeps the queue small without losing daily resolution in the hour count.
   \item \textbf{Unknown rules are Strategies.} Following the Strategy pattern \cite{gamma1994design}, the committee and the matching step depend on interfaces. The simulation never knows which policy it runs, so experiments can swap policies without touching the engine.
   \item \textbf{A scholar is a role, not a subclass.} \code{Scholar} holds a reference to a \code{Student} instead of extending it. A terminated scholar is still a student, and a Java object cannot change its class at run time. Composition over inheritance keeps the student's record intact through every state.

@@ -18,11 +18,11 @@ At Ateneo de Naga University (ADNU) the program is the \emph{Student Assistant (
   \item The program has historically accommodated about 199 scholars.
 \end{itemize}
 
-Each step is handled by a different actor. CAAO sees applications; the committee sees a ranked list; an office head sees one scholar's timetable; the scholar sees his or her own hours. Nobody sees how the steps interact over a school year: whether the calendar leaves enough duty days for 315 hours, how long a scholar waits for an office that fits his or her classes, or why scholarships end. A simulation can show this without touching real students or real records.
+Each step is handled by a different actor. The CAAO sees applications; the committee sees a ranked list; an office head sees one scholar's timetable; the scholar sees his or her own hours. Nobody sees how the steps interact over a school year: whether the calendar leaves enough duty days for 315 hours, how long a scholar waits for an office that fits his or her classes, or why scholarships end. A simulation can show this without touching real students or real records.
 
 The course specification asks for a simulation of an existing ADNU phenomenon viewed ``through the eyes of object-oriented programming'', with no proposed solution or intervention. SASimV2 follows that boundary: it reproduces the program as CAAO described it and reports what the rules imply. It does not recommend policy.
 
-SASimV2 is the second implementation of the model. The first, SASim-Lite, was produced with heavy AI assistance (Appendix~\ref{app:ai}). SASimV2 was rebuilt by the author class by class from a UML mapping of the Lite design, so that every line of the submitted program is one the author wrote and can defend. Chapter~\ref{ch:method} describes the rebuild and how it was checked against Lite.
+SASimV2 is the second implementation of the model. The first, SASim, was produced with AI assistance (Appendix~\ref{app:ai}). SASimV2 was rebuilt by the author class by class from a UML mapping referencing the original design. Chapter~\ref{ch:method} describes the rebuild and how it was checked against SASim.
 
 \section{Statement of the Problem}
 
@@ -51,7 +51,7 @@ SASimV2 simulates the lifecycle of SA scholars over consecutive school years, on
 \begin{enumerate}[noitemsep]
   \item \textbf{Application.} Synthetic students apply between November and the March deadline. Arrivals follow a Poisson process.
   \item \textbf{Screening.} Each application is checked against CAAO's eligibility rule for its type (incoming or continuing).
-  \item \textbf{Award.} The committee meets once a year, ranks the eligible applicants with a decision policy, fills the open slots, waitlists the next 40, and marks the rest \emph{Not a Priority}.
+  \item \textbf{Award.} The committee meets once a year, ranks the eligible applicants with a decision policy, fills the open slots, waitlists the next 40, and marks the rest as \emph{Not a Priority}.
   \item \textbf{Referral and placement.} Results are released three weeks before classes. Each new scholar is referred, and every week a matching strategy proposes an office. The office head accepts only if the scholar has a free 3-hour block inside office hours on every weekday.
   \item \textbf{Duty.} Each week, placed scholars render duty on every non-holiday weekday, and on Saturdays when they are free and Saturday duty is allowed. Each duty day can be full, late (half an hour lost) or absent.
   \item \textbf{Renewal.} At the end of each semester grades change, and each scholar is renewed only with at least 315 hours and good academic standing. Slots freed by failed renewals are filled from the waitlist.

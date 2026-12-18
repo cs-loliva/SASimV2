@@ -3,7 +3,7 @@
 \label{ch:method}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-This chapter describes how the final system was reached. The work went through eight phases (Figure~\ref{fig:phases}). Two of them changed the course of the project: the redesign of December 8, which cut a 73-class build down to 27 types, and the rebuild of December 12--14, in which the author re-implemented that design by hand as SASimV2. Appendix~\ref{app:ai} states who, and what tool, produced each part.
+This chapter describes how the final system was reached. The work went through eight phases (Figure~\ref{fig:phases}). Two of them changed the course of the project: the redesign of December 8, which cut a 73-class build down to 27 types, and the rebuild of December 12--14, in which the author re-implemented that design as SASimV2. Appendix~\ref{app:ai} states who, and what tool, produced each part.
 
 \begin{figure}[H]
 \centering
@@ -42,13 +42,13 @@ Nouns from the interview (student, application, committee, scholar, office, refe
 
 A 73-class implementation was scaffolded with a complete engine, and the business rules were left as tasks. By December 8 the scope, pace and complexity of that codebase had become the main obstacle: it could not be finished or defended in the time left.
 
-\section{Phase 5: Redesign (SASim-Lite)}
+\section{Phase 5: Redesign (SASimV2)}
 
 On December 8 the design was reduced to the classes needed to answer the four research questions. The test for each class was whether removing it would change any reported number. The State pattern became the enum \code{ScholarStatus}; the daily time record became an hours counter filled day by day in \code{WeekEvent}; referral letters, evaluations, appeals, leave and graduation were removed (Table~\ref{tab:scope}); Observer and Factory became one \code{DataRecorder} and one \code{ApplicantGenerator}; Strategy was kept, because it carries the main methodological idea. The result, SASim-Lite, has 27 types in two packages (Table~\ref{tab:classes}). Its code was generated with AI assistance and is the reference implementation against which SASimV2 was later checked.
 
 \begin{table}[htbp]
 \centering
-\caption{Types in the final design (identical in SASim-Lite and SASimV2)}
+\caption{Types in the final design (identical in SASim and SASimV2)}
 \label{tab:classes}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}llL@{}}
@@ -82,7 +82,7 @@ Package & Type & Responsibility \\
 
 \section{Phase 6: UML Mapping}
 
-Before any V2 code was written, the Lite design was mapped class by class into a working document: for each type its kind, the CAAO concept it represents, its attributes and operations with visibility, and the OOP concept it demonstrates; then a relationship table giving, for each pair of types, the relationship kind, its multiplicity and the line of code that justifies it. The document fixed an implementation order, from types with no dependencies up to \code{Main}. The UML diagrams in Chapter~\ref{ch:framework} were redrawn at the end from the compiled V2 code, and the mapping was corrected where the code had settled a detail differently (for example, \code{Office.fitsSaturday()} returns a \code{boolean} and delegates to a new \code{firstFreeBlock()} method).
+Before any V2 code was written, the initial design was mapped class by class into a working document: for each type its kind, the CAAO concept it represents, its attributes and operations with visibility, and the OOP concept it demonstrates; then a relationship table giving, for each pair of types, the relationship kind, its multiplicity and the line of code that justifies it. The document fixed an implementation order, from types with no dependencies up to \code{Main}. The UML diagrams in Chapter~\ref{ch:framework} were redrawn at the end from the compiled V2 code, and the mapping was corrected where the code had settled a detail differently (for example, \code{Office.fitsSaturday()} returns a \code{boolean} and delegates to a new \code{firstFreeBlock()} method).
 
 \section{Phase 7: Rebuild (SASimV2)}
 
@@ -186,11 +186,11 @@ public interface MatchingStrategy {
 \section{Phase 8: Verification, Experimentation and Documentation}
 \label{sec:diff}
 
-\paragraph{Differential testing against SASim-Lite.} Because both programs implement the same design with the same seeds, any difference in their output points to a difference in the code. The first V2 experiment did not match Lite: baseline renewal was 67.2\% against Lite's 76.4\%, and the weekdays-only scenario approved only about 200 scholars over two years. A normalized comparison of the two source trees (comments and formatting removed) located four differences that change behaviour or output:
+\paragraph{Differential testing against SASim.} Because both programs implement the same design with the same seeds, any difference in their output points to a difference in the code. The first V2 experiment did not match the initial: baseline renewal was 67.2\% against initial's 76.4\%, and the weekdays-only scenario approved only about 200 scholars over two years. A normalized comparison of the two source trees (comments and formatting removed) located four differences that change behaviour or output:
 
 \begin{enumerate}[noitemsep]
   \item \textbf{An inverted condition in \code{Simulation.openSlots()}} (Listing~\ref{lst:openslots}). V2 counted \emph{terminated} scholars as holding a slot, so the committee saw the wrong number of open slots and over- or under-awarded. This was a defect. It was corrected.
-  \item \textbf{Two holidays added to \code{SimConfig.HOLIDAYS}} (April 10 and August 28). This was a deliberate model change by the author and was kept; its effect is reported as a calendar sensitivity result in Chapter~\ref{ch:analysis}.
+  \item \textbf{Two holidays added to \code{SimConfig.HOLIDAYS}} (April 10 and August 28). This was a deliberate model change and was kept; its effect is reported as a calendar sensitivity result in Chapter~\ref{ch:analysis}.
   \item \textbf{An office closing cell of 124 instead of 24} in \code{buildOffices()}. It had no effect on any output, because \code{Timetable.isFree()} rejects blocks that run past the last cell, but it was corrected.
   \item \textbf{Two output-only defects}: a log message used the format specifier \code{\%h} (a hash code) where a number of hours was meant, and the CSV headers had spaces after the commas. Both were corrected.
 \end{enumerate}
@@ -211,7 +211,7 @@ public int openSlots() {
 }
 \end{lstlisting}
 
-With the defect fixed and Lite's 14-holiday calendar restored temporarily, SASimV2 reproduced SASim-Lite's committed gold summaries \emph{byte for byte}, for both the two-year and the four-year experiment. The rebuild is therefore behaviourally identical to the reference design except for the two holidays the author chose to add. All results in Chapter~\ref{ch:analysis} come from the corrected V2 with its 16-holiday calendar.
+With the defect fixed and the initial's 14-holiday calendar restored temporarily, SASimV2 reproduced SASim's committed gold summaries \emph{byte for byte}, for both the two-year and the four-year experiment. The rebuild is therefore behaviourally identical to the reference design except for the two holidays that were added by design. All results in Chapter~\ref{ch:analysis} come from the corrected V2 with its 16-holiday calendar.
 
 \paragraph{Experiments.} The experiment compares five scenarios: the four combinations of the two committee policies and the two matching strategies, all with Saturday duty allowed, plus the baseline with weekday duty only. Each scenario runs 30 seeds (42 to 71) over two school years (AY 2027--28 and 2028--29), with the same seeds in every scenario. A second run over four school years checks that the conclusions do not depend on one particular calendar.
 

@@ -30,9 +30,9 @@ External libraries & none (Java standard library only) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Behavioural complexity.} One two-year run processes about 945 events: about 846 applications, two committee sessions, two result releases, 91 weekly events and four semester ends. The weekly events do most of the work: each attempts placements and adds hours for up to 199 scholars over six days. Seven seeded random streams drive office hours, arrivals, applicant attributes, committee order, matching, attendance and grades. The state of the system is the set of applications, scholars, offices and the waitlist, and it changes through three interacting cycles: the yearly admission cycle, the weekly duty cycle and the semester renewal cycle. No outcome rate is an input. The renewal rate, for example, emerges from hours, grades and placement together.
+\paragraph{Behavioural complexity.} One two-year run processes about 945 events: about 846 applications, two committee sessions, two result releases, 91 weekly events and four semester ends. The weekly events do most of the work: each attempts placements and adds hours for up to 199 scholars over six days. Seven seeded random streams drive office hours, arrivals, applicant attributes, committee order, matching, attendance and grades. The state of the system is the set of applications, scholars, offices and the waitlist, and it changes through three interacting cycles: the yearly admission cycle, the weekly duty cycle and the semester renewal cycle. No outcome rate is an input. The renewal rate, for example, emerges from the hours, grades and placement together.
 
-\paragraph{Computational cost.} The full experiment (5 scenarios $\times$ 30 seeds, 150 runs) finishes in about 2 seconds, including the start of the Java virtual machine, so many replications and sensitivity runs are practical.
+\paragraph{Computational cost.} The full experiment (5 scenarios $\times$ 30 seeds, 150 runs) finishes in about 2 seconds, including the start of the Java virtual machine, so many replications and sensitivity runs are therefore practical.
 
 \section{Functionality}
 
@@ -85,7 +85,7 @@ About 199 scholars & \code{SimConfig.scholarSlots}; enforced by \code{Simulation
 
 Structural validity asks whether the model's structure produces outcomes that the rules allow and no others \cite{sargent2013verification}. Two kinds of evidence were used.
 
-\paragraph{Differential validation.} As described in Section~\ref{sec:diff}, SASimV2 with SASim-Lite's calendar reproduces Lite's gold summaries byte for byte over both the two-year and the four-year experiment (150 runs each). Since the two programs were written independently, one by hand and one with AI assistance, agreement down to the last digit is strong evidence that both implement the same design.
+\paragraph{Differential validation.} As described in Section~\ref{sec:diff}, SASimV2 with SASim's calendar reproduces the initials's gold summaries byte for byte over both the two-year and the four-year experiment (150 runs each). Since the two programs were written succeedingly, agreement down to the last digit is strong evidence that both implement the same design.
 
 \paragraph{Rule checks on the output.} Table~\ref{tab:checks} lists checks run on the silver and gold layers of the corrected V2.
 
@@ -187,7 +187,7 @@ AY2030-2 & 94 & 20 & 114 & 84.2 & 7.7 & 6.5 & 1.7 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Calendar sensitivity (V2 against Lite).} The two holidays added in V2 remove exactly one duty day from every semester: August 28 from each first semester and April 10 from each second semester, because both always fall between Monday and Saturday (Saturday counts as a duty day when Saturday duty is allowed). Holding everything else fixed, baseline renewal drops from 76.4\% with Lite's 14 holidays to 70.6\% with V2's 16, and the share short of hours rises from 7.5\% to 13.2\%. Two calendar dates move renewal by almost six points, more than any discretionary rule in the model.
+\paragraph{Calendar sensitivity (V2 against initial).} The two holidays added in V2 remove exactly one duty day from every semester: August 28 from each first semester and April 10 from each second semester, because both always fall between Monday and Saturday (Saturday counts as a duty day when Saturday duty is allowed). Holding everything else fixed, baseline renewal drops from 76.4\% with the initial's 14 holidays to 70.6\% with V2's 16, and the share short of hours rises from 7.5\% to 13.2\%. Two calendar dates move renewal by almost six points, more than any discretionary rule in the model.
 
 \subsection{Research question 2: does matching matter?}
 
@@ -202,7 +202,7 @@ Yes, moderately. Blind matching (\code{FirstAvailable}) bounces about 5.5 referr
 
 \subsection{Research question 3: does the committee policy matter?}
 
-It changes \emph{who} is admitted far more than how they fare. NeedFirst admits needier students (mean need 3.89 against 3.62 under Lottery). Its renewal edge over Lottery is 0.58 points, and with 30 paired seeds the 95\% interval includes zero (Table~\ref{tab:paired}). In SASim-Lite the same comparison was about one point and just significant; with the V2 calendar the larger calendar effect absorbs it. The model does not link need to performance, so any effect of need on outcomes would have to be added as an assumption.
+It changes \emph{who} is admitted far more than how they fare. NeedFirst admits needier students (mean need 3.89 against 3.62 under Lottery). Its renewal edge over Lottery is 0.58 points, and with 30 paired seeds the 95\% interval includes zero (Table~\ref{tab:paired}). In SASim the same comparison was about one point and just significant; with the V2 calendar the larger calendar effect absorbs it. The model does not link need to performance, so any effect of need on outcomes would have to be added as an assumption.
 
 \begin{table}[htbp]
 \centering
@@ -222,7 +222,7 @@ NeedFirst $-$ Lottery (ScheduleFit) & +0.58 & [-0.14, 1.30] & [-0.32, 1.48] & 0.
 
 \subsection{Research question 4: why do scholarships end?}
 
-In the baseline, 13.2\% of scholar-semesters end short of hours, 8.1\% on grades and 8.1\% never placed. Hours dominate in first semesters and grades in second semesters. Grade risk is a gradient: by QPI at application, 22.1\% of scholar-semesters below 2.75 end on grades, against 7.0\% at 2.75--2.99, 4.0\% at 3.00--3.24 and 3.2\% at 3.25 and above. Incoming scholars lose more on grades than continuing ones (9.4\% against 6.8\%). Never-placed outcomes concentrate in the first simulated semester (17.1\%), when all 199 scholars are new; later semesters show 2--8\%. About 8\% of scholars are never placed while about 21\% of slots sit idle, so the cause is fit between timetables and office hours, not supply.
+In the baseline, 13.2\% of scholar-semesters end short of hours, 8.1\% on grades and 8.1\% never placed. Hours dominate in first semesters and grades in second semesters. Grade risk is a gradient: by QPI at application, 22.1\% of scholar-semesters below 2.75 end on grades, against 7.0\% at 2.75--2.99, 4.0\% at 3.00--3.24 and 3.2\% at 3.25 and above. Incoming scholars lose more on grades than continuing ones (9.4\% against 6.8\%). Never-placed outcomes concentrate in the first simulated semester (17.1\%), when all 199 scholars are new; later semesters show 2--8\%. About 8\% of scholars are never placed while about 21\% of slots sit idle, so the cause is fit between timetables and office hours, and not supply.
 
 \subsection{Robustness}
 
