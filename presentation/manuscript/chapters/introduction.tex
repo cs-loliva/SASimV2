@@ -22,7 +22,7 @@ Each step is handled by a different actor. The CAAO sees applications; the commi
 
 The course specification asks for a simulation of an existing ADNU phenomenon viewed ``through the eyes of object-oriented programming'', with no proposed solution or intervention. SASimV2 follows that boundary: it reproduces the program as CAAO described it and reports what the rules imply. It does not recommend policy.
 
-SASimV2 is the second implementation of the model. The first, SASim, was produced with AI assistance (Appendix~\ref{app:ai}). SASimV2 was rebuilt by the author class by class from a UML mapping referencing the original design. Chapter~\ref{ch:method} describes the rebuild and how it was checked against SASim.
+SASimV2 is the second implementation of the model. The first, SASim, was produced with AI assistance from the author's requirements and scope, and it fixed the design (Appendix~\ref{app:ai}). SASimV2 was then rebuilt by the author class by class from a UML mapping of that design, with AI assistance limited to a small part of the code. Chapter~\ref{ch:method} describes the rebuild and how it was checked against SASim.
 
 \section{Statement of the Problem}
 
@@ -90,7 +90,7 @@ Office hours & 3 patterns & assumption & 7:00--19:00 (45\%), 8:00--17:00 (30\%),
 \code{gradeDrift} & 0.18 & assumption & Standard deviation of the QPI change per semester \\
 \code{pFailingMark} & 0.04 & assumption & Chance of an F, AF or INC in a semester \\
 Calendar & see text & assumption & Applications Nov 3--Mar 13; committee Apr 15; semesters Aug 3--Dec 18 and Jan 4--May 21 \\
-Holidays & 16 dates & assumption & Fixed-date holidays (the 14 of SASim-Lite plus April 10 and August 28, added in V2); movable holidays ignored \\
+Holidays & 16 dates & assumption & Fixed-date holidays (the 14 of SASim plus April 10 and August 28, added in V2); movable holidays ignored \\
 Timetables & 5--7 courses & assumption & MWF 1-hour or TTh 1.5-hour classes between 7:30 and 19:00; 30\% also have a 3-hour Saturday class \\
 \code{years}, \code{seed} & 2, 42 & run setting & School years per run; first seed \\
 \bottomrule

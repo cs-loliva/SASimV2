@@ -14,7 +14,7 @@ This chapter describes how the final system was reached. The work went through e
 \node[ph, right=0.2cm of p1] (p2) {\textbf{2} Require\-ments (CAAO)\\Nov 20--Dec 1};
 \node[ph, right=0.2cm of p2] (p3) {\textbf{3} Domain model\\Dec 1--4};
 \node[ph, right=0.2cm of p3] (p4) {\textbf{4} First build (73 classes)\\Dec 4--8};
-\node[ph, right=0.2cm of p4] (p5) {\textbf{5} Redesign: SASim-Lite\\Dec 8--12};
+\node[ph, right=0.2cm of p4] (p5) {\textbf{5} Redesign: SASim\\Dec 8--12};
 \node[ph, right=0.2cm of p5, fill=green!10] (p6) {\textbf{6} UML mapping\\Dec 12};
 \node[ph, right=0.2cm of p6, fill=green!10] (p7) {\textbf{7} Rebuild: SASimV2\\Dec 12--14};
 \node[ph, right=0.2cm of p7, fill=magenta!8] (p8) {\textbf{8} Verify, experiment, document\\Dec 14--15};
@@ -42,9 +42,9 @@ Nouns from the interview (student, application, committee, scholar, office, refe
 
 A 73-class implementation was scaffolded with a complete engine, and the business rules were left as tasks. By December 8 the scope, pace and complexity of that codebase had become the main obstacle: it could not be finished or defended in the time left.
 
-\section{Phase 5: Redesign (SASimV2)}
+\section{Phase 5: Redesign (SASim)}
 
-On December 8 the design was reduced to the classes needed to answer the four research questions. The test for each class was whether removing it would change any reported number. The State pattern became the enum \code{ScholarStatus}; the daily time record became an hours counter filled day by day in \code{WeekEvent}; referral letters, evaluations, appeals, leave and graduation were removed (Table~\ref{tab:scope}); Observer and Factory became one \code{DataRecorder} and one \code{ApplicantGenerator}; Strategy was kept, because it carries the main methodological idea. The result, SASim-Lite, has 27 types in two packages (Table~\ref{tab:classes}). Its code was generated with AI assistance and is the reference implementation against which SASimV2 was later checked.
+On December 8 the design was reduced to the classes needed to answer the four research questions. The test for each class was whether removing it would change any reported number. The State pattern became the enum \code{ScholarStatus}; the daily time record became an hours counter filled day by day in \code{WeekEvent}; referral letters, evaluations, appeals, leave and graduation were removed (Table~\ref{tab:scope}); Observer and Factory became one \code{DataRecorder} and one \code{ApplicantGenerator}; Strategy was kept, because it carries the main methodological idea. The result, SASim, has 27 types in two packages (Table~\ref{tab:classes}). Its code was generated with AI assistance and is the reference implementation against which SASimV2 was later checked.
 
 \begin{table}[htbp]
 \centering
@@ -93,7 +93,7 @@ The author rebuilt the system from an empty repository, one class at a time, com
   \item \textbf{The application hierarchy:} the abstract \code{Application}, then \code{IncomingApplication} and \code{ContinuingApplication} by extension (Listing~\ref{lst:elig}). The committee calls \code{isEligible()} without knowing which subclass it holds; this is the main use of polymorphism in the model.
   \item \textbf{\code{Scholar} and \code{Office}}, completing the model package. \code{Office.takeSlot()} throws an exception if the office is full, so no other class can overfill it; \code{Scholar.addHours()} has no effect unless the scholar is active.
   \item \textbf{\code{SimConfig}}, including \code{copy()} for experiments.
-  \item \textbf{The strategies:} \code{DecisionPolicy}, \code{NeedFirstPolicy} with a hand-written \code{Comparator} (Listing~\ref{lst:compare}), \code{LotteryPolicy}, and the two matching strategies.
+  \item \textbf{The strategies:} \code{DecisionPolicy}, \code{NeedFirstPolicy} with a custom \code{Comparator} (Listing~\ref{lst:compare}), \code{LotteryPolicy}, and the two matching strategies.
   \item \textbf{\code{ApplicantGenerator} and \code{DataRecorder}}, with the bronze, silver and gold layers.
   \item \textbf{\code{Event} and \code{Simulation}}, the discrete-event core (Algorithm~\ref{alg:loop}, Listing~\ref{lst:loop}).
   \item \textbf{The five event subclasses, \code{Experiment} and \code{Main}}, followed by a commit that fixed typos, parameter order and dependencies until the project compiled.
@@ -186,7 +186,7 @@ public interface MatchingStrategy {
 \section{Phase 8: Verification, Experimentation and Documentation}
 \label{sec:diff}
 
-\paragraph{Differential testing against SASim.} Because both programs implement the same design with the same seeds, any difference in their output points to a difference in the code. The first V2 experiment did not match the initial: baseline renewal was 67.2\% against initial's 76.4\%, and the weekdays-only scenario approved only about 200 scholars over two years. A normalized comparison of the two source trees (comments and formatting removed) located four differences that change behaviour or output:
+\paragraph{Differential testing against SASim.} Because both programs implement the same design with the same seeds, any difference in their output points to a difference in the code. The first V2 experiment did not match the initial: baseline renewal was 67.2\% against the initial's 76.4\%, and the weekdays-only scenario approved only about 200 scholars over two years. A normalized comparison of the two source trees (comments and formatting removed) located four differences that change behaviour or output:
 
 \begin{enumerate}[noitemsep]
   \item \textbf{An inverted condition in \code{Simulation.openSlots()}} (Listing~\ref{lst:openslots}). V2 counted \emph{terminated} scholars as holding a slot, so the committee saw the wrong number of open slots and over- or under-awarded. This was a defect. It was corrected.

@@ -143,7 +143,7 @@ Each assumption in Table~\ref{tab:params} was chosen by one of three rules: (a) 
 
 \paragraph{Offices and office hours.} 30 offices with 8 places each give 240 places for 199 scholars, so the binding constraint is \emph{fit}, not capacity. This matches CAAO's account that the office head checks the scholar's schedule. Three opening-hour patterns stand for a full-day office, a standard office day, and an afternoon-only office.
 
-\paragraph{Calendar and holidays.} Application dates follow the interview (window from about November, deadline in the second week of March, results two to three weeks before classes). Semester dates are typical of ADNU. Only fixed-date holidays are used. SASimV2 lists 16: the 14 national dates used by SASim-Lite plus April 10 and August 28, which the author added. August 28 is National Heroes Day only when it falls on the last Monday of August (2028 in the simulated years), so treating it as fixed is itself an assumption. Movable holidays such as Holy Week and class suspensions would remove still more duty days, so the model \emph{understates} the hours pressure.
+\paragraph{Calendar and holidays.} Application dates follow the interview (window from about November, deadline in the second week of March, results two to three weeks before classes). Semester dates are typical of ADNU. Only fixed-date holidays are used. SASimV2 lists 16: the 14 national dates used by SASim plus April 10 and August 28, which the author added. August 28 is National Heroes Day only when it falls on the last Monday of August (2028 in the simulated years), so treating it as fixed is itself an assumption. Movable holidays such as Holy Week and class suspensions would remove still more duty days, so the model \emph{understates} the hours pressure.
 
 \paragraph{Saturday duty.} With three hours on each weekday, a semester of 92 to 96 working weekdays (V2 calendar) gives at most 276 to 288 hours, which is less than 315 (Section~\ref{sec:verification}). Since scholars do renew in practice, some extra duty must exist. Saturday duty is the simplest version of it. It is a parameter so that the weekdays-only case can be shown.
 
@@ -151,7 +151,7 @@ Each assumption in Table~\ref{tab:params} was chosen by one of three rules: (a) 
 
 \paragraph{Confidential rules as strategies.} The committee's ranking and the way a scholar is matched to an office were not disclosed. Instead of inventing a formula, SASimV2 implements two policies for each that bound the plausible range: \code{NeedFirstPolicy} (highest need first, ties by higher QPI) against \code{LotteryPolicy} (random order), and \code{ScheduleFitMatching} (propose only offices that fit the timetable) against \code{FirstAvailableMatching} (propose any office with room, and let the office head reject a misfit).
 
-\section{Design Decisions}
+\section{Design Decisions}\label{sec:decisions}
 
 \begin{enumerate}
   \item \textbf{Discrete-event, instead of fixed time steps.} The program changes only at specific moments: an arrival, a committee session, a week of duty, the end of a semester. An event queue jumps from one moment to the next instead of ticking through empty days \cite{law2015simulation,banks2010discrete}. A two-year run needs about 950 events.
@@ -165,4 +165,4 @@ Each assumption in Table~\ref{tab:params} was chosen by one of three rules: (a) 
   \item \textbf{Synthetic data only.} No real student is represented. This satisfies the Data Privacy Act \cite{ra10173} and lets the model be shared publicly.
 \end{enumerate}
 
-Published sources for each of these decisions are collected in the literature supplement of the SASim-Lite repository (\code{docs/literature/}), which SASimV2 shares.
+Published sources for each of these decisions are collected in the literature supplement of the SASim repository (\code{docs/literature/}), which SASimV2 shares.
