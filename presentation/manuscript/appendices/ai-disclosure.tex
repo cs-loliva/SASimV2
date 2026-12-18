@@ -1,0 +1,61 @@
+\chapter{AI Use Disclosure}
+\label{app:ai}
+
+This appendix states how artificial intelligence was used, as the course requires. It is specific enough that a reader can tell which parts of the work came from the author and which came from a tool.
+
+\section{Tools Used}
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Claude} (Anthropic), a large language model, used through \url{claude.ai} with its code-execution workspace, November--December 2026.
+  \item \textbf{GitHub Copilot}, code completion in Visual Studio Code, used while typing SASimV2, as recorded in the commit history (``some comments were autocompleted with copilot'').
+  \item \textbf{TurboScribe}, automatic speech-to-text, used once to transcribe the CAAO interview recording.
+  \item \textbf{Amazon Quick Research}, an AI research assistant, used once for the literature behind the SASim-Lite design decisions.
+\end{itemize}
+
+No AI tool had access to any real student record. The simulation uses synthetic data only.
+
+\section{What Each Tool Produced}
+
+{\footnotesize
+\begin{longtable}{@{}p{0.25\textwidth}p{0.30\textwidth}p{0.39\textwidth}@{}}
+\caption{Authorship of each artifact}\label{tab:ai}\\
+\toprule
+Artifact & Produced by & Author's role \\
+\midrule
+\endfirsthead
+\toprule
+Artifact & Produced by & Author's role \\
+\midrule
+\endhead
+Topic & A group member's proposal & Adopted; scope set with the instructor. \\
+Interview instrument and interview & Group member (Appendix~\ref{app:interview}) & Transcribed and checked the summary. \\
+Interview summary & Claude, from the transcript & Checked against the transcript and corrected. \\
+SASim-Lite source code (reference design) & Claude & Set requirements and scope; chose the December 8 redesign; ran and reviewed it. \\
+UML mapping guide (working document) & Prepared in a shared working document & Used as the blueprint for the rebuild. \\
+\textbf{SASimV2 source code} & \textbf{The author}, typed class by class in Visual Studio Code from the mapping guide & Wrote every class (23 commits, December 12--14). Copilot completed some comments; AI assistance was used for the \code{Comparator} in \code{NeedFirstPolicy}, as the commit message records. \\
+Four corrections to SASimV2 (Section~\ref{sec:diff}) & Found by Claude's differential comparison with SASim-Lite; applied by Claude & Approved each change before it was made. The two added holidays were the author's decision and were kept. \\
+UML diagrams (draw.io and PNG) & Claude, generated from the compiled V2 code & Reviewed; uses them in the defense. \\
+Experiments, figures and analysis numbers & Claude ran the experiments and wrote the analysis scripts & Reviewed the results. \\
+\textbf{This manuscript} & \textbf{Claude} drafted all chapters and appendices from the code, the output data, the SASim-Lite manuscript and the author's notes, in the department template & Reviewed, corrected and approved the text, and is responsible for its content. \\
+Presentation slides & Claude drafted & Reviewed; presents and defends them. \\
+\bottomrule
+\end{longtable}
+}
+
+\section{How AI Output Was Checked}
+
+AI-generated code and text can be wrong while looking plausible, so results were not accepted on trust:
+
+\begin{enumerate}[noitemsep]
+  \item The author's hand-written SASimV2 was compared with the AI-written SASim-Lite on the same seeds. The comparison found a defect in the hand-written code (\code{openSlots()}), and after its correction the two programs agree byte for byte. Each program therefore checks the other.
+  \item Rule checks (Table~\ref{tab:checks}) test the output against the CAAO rules and against arithmetic that can be done by hand.
+  \item Every number in Chapter~\ref{ch:analysis} comes from CSV files that the commands in Appendix~\ref{app:repo} regenerate.
+\end{enumerate}
+
+\section{Statement of Responsibility}
+
+The documents submitted for this project (this manuscript, the UML diagrams and the presentation) were prepared by Lenard Amiel A. Oliva alone, with the AI assistance listed above. No other person prepared any part of them. The author wrote the SASimV2 source code. The design it implements was produced with AI assistance in SASim-Lite, and the author is responsible for presenting, explaining and defending it. The template's \emph{Declaration of Original Work} is omitted, because its statement that all source code and text were produced without assistance would not be accurate.
+
+\section{Contributions of Group Members}
+
+The project began as a three-member group. The SA program was proposed as the topic by John Rey A. Lobis, a current student assistant, who also requested and conducted the CAAO interview. From December 12 the author completed the project alone, after informing the instructor that the other members were no longer participating.

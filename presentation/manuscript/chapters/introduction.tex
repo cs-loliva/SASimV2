@@ -1,0 +1,127 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction and System Parameters}
+\label{ch:intro}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Context}
+
+Many Philippine universities run a student assistantship: a scholarship paid in service rather than in cash. Students from low-income families work in university offices, and the institution waives part of their tuition in return. Programs of this kind exist under different names at the University of the East, the Polytechnic University of the Philippines, De La Salle University and Central Philippine University, among others, and they are usually justified as a way to keep financially challenged students in school \cite{abella2016student}. Work-study programs abroad have been studied more closely. Their effect on grades and completion depends on who participates and on how many hours they work \cite{stinebrickner2003working,scottclayton2016subsidized}. The hours are the price of the scholarship, and that price competes with study time.
+
+At Ateneo de Naga University (ADNU) the program is the \emph{Student Assistant (SA) Scholarship}, administered by the College Admissions and Aid Office (CAAO). An interview with CAAO in November 2026 \cite{caao2026interview} (Appendix~\ref{app:interview}) established the rules this project encodes:
+
+\begin{itemize}[noitemsep]
+  \item The scholarship covers 21 tuition units. In return the scholar renders 3 hours of duty a day and 315 hours a semester.
+  \item It is for students who are both academically capable and financially challenged. Incoming freshmen must pass the scholarship exam of the testing office; continuing students need a QPI of at least 2.5 with no F, AF or INC grade.
+  \item The Collegiate Committee on Scholarships decides the awards. Its criteria are confidential. Applicants who are not accommodated are told they are \emph{Not a Priority at This Time} or are waitlisted; they are not ``rejected''.
+  \item An approved scholar receives a referral letter and arranges a duty schedule with the head of the host office, who checks it against the scholar's classes. Hours are logged in a daily time record attested by the office head.
+  \item Renewal is decided every semester: the scholar must have rendered the required hours and remain in good academic standing.
+  \item The program has historically accommodated about 199 scholars.
+\end{itemize}
+
+Each step is handled by a different actor. CAAO sees applications; the committee sees a ranked list; an office head sees one scholar's timetable; the scholar sees his or her own hours. Nobody sees how the steps interact over a school year: whether the calendar leaves enough duty days for 315 hours, how long a scholar waits for an office that fits his or her classes, or why scholarships end. A simulation can show this without touching real students or real records.
+
+The course specification asks for a simulation of an existing ADNU phenomenon viewed ``through the eyes of object-oriented programming'', with no proposed solution or intervention. SASimV2 follows that boundary: it reproduces the program as CAAO described it and reports what the rules imply. It does not recommend policy.
+
+SASimV2 is the second implementation of the model. The first, SASim-Lite, was produced with heavy AI assistance (Appendix~\ref{app:ai}). SASimV2 was rebuilt by the author class by class from a UML mapping of the Lite design, so that every line of the submitted program is one the author wrote and can defend. Chapter~\ref{ch:method} describes the rebuild and how it was checked against Lite.
+
+\section{Statement of the Problem}
+
+This study asks what the SA program's rules imply when they operate together over whole school years. Specifically:
+
+\begin{enumerate}[noitemsep]
+  \item Can the 315-hour duty requirement be met within the academic calendar, and how much slack does a typical scholar have?
+  \item How does the way scholars are matched to host offices affect the delay before duty starts and the chance of renewal?
+  \item How does the committee's ranking policy, which is confidential, change who is admitted and how admitted scholars fare?
+  \item Which causes account for scholarships that end at renewal (hours, grades or never being placed), and in which semester?
+\end{enumerate}
+
+\section{Objectives}
+
+\begin{enumerate}[noitemsep]
+  \item Build a discrete-event simulation of the SA lifecycle (application, screening, award, referral, placement, duty, renewal) in Java, using object-oriented design.
+  \item Encode every rule CAAO confirmed as a fixed constant, and every value it did not disclose as a labelled, configurable assumption.
+  \item Represent the confidential rules as interchangeable strategies, so that their effect can be bounded instead of guessed.
+  \item Run repeated, reproducible experiments with confidence intervals, and verify the model's structure with automated checks.
+\end{enumerate}
+
+\section{What Is Simulated}
+
+SASimV2 simulates the lifecycle of SA scholars over consecutive school years, one application cycle per year. Figure~\ref{fig:lifecycle} in Chapter~\ref{ch:framework} shows the flow. Each run follows these stages:
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{Application.} Synthetic students apply between November and the March deadline. Arrivals follow a Poisson process.
+  \item \textbf{Screening.} Each application is checked against CAAO's eligibility rule for its type (incoming or continuing).
+  \item \textbf{Award.} The committee meets once a year, ranks the eligible applicants with a decision policy, fills the open slots, waitlists the next 40, and marks the rest \emph{Not a Priority}.
+  \item \textbf{Referral and placement.} Results are released three weeks before classes. Each new scholar is referred, and every week a matching strategy proposes an office. The office head accepts only if the scholar has a free 3-hour block inside office hours on every weekday.
+  \item \textbf{Duty.} Each week, placed scholars render duty on every non-holiday weekday, and on Saturdays when they are free and Saturday duty is allowed. Each duty day can be full, late (half an hour lost) or absent.
+  \item \textbf{Renewal.} At the end of each semester grades change, and each scholar is renewed only with at least 315 hours and good academic standing. Slots freed by failed renewals are filled from the waitlist.
+\end{enumerate}
+
+\section{System Parameters}
+
+Table~\ref{tab:params} lists every parameter. Values marked \emph{CAAO} were confirmed in the interview and are \code{static final} constants in \code{SimConfig}. Every other value is an \assume{}: a field that can be changed between runs. Chapter~\ref{ch:framework} justifies each assumption.
+
+\begin{table}[htbp]
+\centering
+\caption{System parameters of SASimV2 (\code{SimConfig} and \code{ApplicantGenerator})}
+\label{tab:params}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lrlL@{}}
+\toprule
+Parameter & Value & Source & Meaning \\
+\midrule
+\code{REQUIRED\_HOURS} & 315 & CAAO & Duty hours needed per semester for renewal \\
+\code{DUTY\_HOURS\_PER\_DAY} & 3 & CAAO & Length of one duty block \\
+\code{MIN\_QPI} & 2.5 & CAAO & Academic standing for continuing applicants and renewal (also no F/AF/INC) \\
+\code{scholarSlots} & 199 & CAAO & Scholars the program can hold at once (historical figure) \\
+Incoming rule & exam & CAAO & Incoming applicants must pass the scholarship exam \\
+\midrule
+\code{applicantsPerCycle} & 420 & assumption & Expected applications per year (about 2 per slot) \\
+\code{incomingShare} & 0.55 & assumption & Share of applicants who are incoming freshmen \\
+\code{pExamPass} & 0.60 & assumption & Exam pass rate (the cutoff was not disclosed) \\
+\code{pDocumentsMissing} & 0.08 & assumption & Chance an application is incomplete \\
+\code{minNeedLevel} & 2 & assumption & ``Financially challenged'' on a synthetic 1--5 need scale \\
+\code{waitlistSize} & 40 & assumption & Waitlist length; it expires at the next committee session \\
+\code{officeCount} $\times$ \code{slotsPerOffice} & $30 \times 8$ & assumption & Host offices and their capacity (240 places for 199 scholars) \\
+Office hours & 3 patterns & assumption & 7:00--19:00 (45\%), 8:00--17:00 (30\%), 12:00--19:00 (25\%) \\
+\code{saturdayDuty} & true & assumption & Saturday duty allowed when the scholar is free \\
+\code{pAbsent} & 0.04 & assumption & Chance of missing a duty day \\
+\code{pLate} & 0.08 & assumption & Chance of arriving late (loses 0.5 h) \\
+\code{gradeDrift} & 0.18 & assumption & Standard deviation of the QPI change per semester \\
+\code{pFailingMark} & 0.04 & assumption & Chance of an F, AF or INC in a semester \\
+Calendar & see text & assumption & Applications Nov 3--Mar 13; committee Apr 15; semesters Aug 3--Dec 18 and Jan 4--May 21 \\
+Holidays & 16 dates & assumption & Fixed-date holidays (the 14 of SASim-Lite plus April 10 and August 28, added in V2); movable holidays ignored \\
+Timetables & 5--7 courses & assumption & MWF 1-hour or TTh 1.5-hour classes between 7:30 and 19:00; 30\% also have a 3-hour Saturday class \\
+\code{years}, \code{seed} & 2, 42 & run setting & School years per run; first seed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Scope and Boundaries}
+
+Table~\ref{tab:scope} states what the model includes and what it leaves out. The exclusions were deliberate. Each would add classes without changing the questions in the statement of the problem, or would need data CAAO did not provide.
+
+\begin{table}[htbp]
+\centering
+\caption{Included and excluded aspects of the SA program}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+Included & Excluded (and why) \\
+\midrule
+Two applicant types with their own eligibility rules & The committee's actual criteria (confidential; bounded by two policies instead) \\
+Committee award, waitlist and \emph{Not a Priority} outcome & Interviews and document verification steps (no effect on the questions) \\
+Referral, office-head schedule check, placement per weekday & Office preferences, skills matching, transfers between offices \\
+Weekly duty with absence and lateness & Daily time record forms and monthly submission deadlines \\
+Fixed-date holidays and Saturday duty & Movable holidays, class suspensions, make-up duty \\
+Semester grades and renewal on hours and standing & Performance evaluation, the one-time appeal, leave, misconduct \\
+Waitlist promotion when slots free up & Graduation, voluntary withdrawal, transfer to the research-assistant track (SRA) \\
+Synthetic students only (no personal data) & Any real student record (Data Privacy Act, RA 10173 \cite{ra10173}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Significance}
+
+For CAAO and the committee, the model shows how the program's rules interact. For example, it can show how many duty days a semester leaves before the 315-hour rule is reached, or how long the waitlist keeps open slots filled. For host offices, it shows the cost of matching scholars without checking their timetables. For scholars, it shows where the risk of losing the scholarship lies. For the course, it shows how object-oriented design represents an institution: the entities become classes, the rules become methods, and the unknown rules become interfaces. Simulation is where object-oriented programming started. Classes and inheritance were introduced in SIMULA, a language built to describe discrete-event systems \cite{dahl1966simula}.
